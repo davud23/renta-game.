@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Рента и капитал — мобильный симулятор</title>
+  <title>Рента и капитал — ежедневный симулятор</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -23,134 +23,124 @@
       background: radial-gradient(circle at top, #172546, var(--bg) 60%);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
-      padding: 12px 12px 88px;
+      padding: 12px 12px 96px;
       min-height: 100dvh;
       overflow-wrap: anywhere;
     }
-    .app { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-
+    .app { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
     .topbar {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(19, 28, 51, 0.94); backdrop-filter: blur(10px);
+      background: rgba(19, 28, 51, 0.95); backdrop-filter: blur(10px);
       border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
       display: flex; flex-direction: column; gap: 10px;
     }
-    .topbar-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
     .topbar-head h1 { font-size: 18px; line-height: 1.2; }
     .topbar-head p { font-size: 12px; color: var(--muted); }
     .time-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
-    .time-actions button { flex: 1 1 110px; }
-
-    button, input, select {
-      min-height: 44px;
-      border-radius: 11px;
-      font-size: 14px;
-      font-family: inherit;
-    }
+    .time-actions button { flex: 1 1 88px; }
+    button, input, select, textarea { min-height: 42px; border-radius: 10px; font-size: 13.5px; font-family: inherit; }
     button {
       background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-      padding: 10px 14px; font-weight: 600; cursor: pointer;
+      padding: 9px 12px; font-weight: 600; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; text-align: center;
       touch-action: manipulation;
     }
     button:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04101d; border: none; font-weight: 700; }
     button.good { background: #16a34a; color: #fff; border: none; }
     button.warn { background: #d97706; color: #fff; border: none; }
     button.danger { background: #b91c1c; color: #fff; border: none; }
-    input, select {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      padding: 10px 12px; width: 100%;
-    }
-
-    .kpis {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-    }
-    @media (min-width: 760px) {
+    input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 9px 11px; width: 100%; }
+    textarea { min-height: 92px; resize: vertical; }
+    .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 780px) {
       .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .time-actions { width: auto; }
       .topbar { flex-direction: row; align-items: center; justify-content: space-between; }
     }
-    .kpi {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px;
-    }
-    .kpi span { font-size: 11.5px; color: var(--muted); display: block; line-height: 1.25; }
-    .kpi strong { font-size: 16px; margin-top: 4px; display: block; line-height: 1.2; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .kpi span { font-size: 11px; color: var(--muted); display: block; }
+    .kpi strong { font-size: 15.5px; margin-top: 3px; display: block; }
     .good-txt { color: var(--good); }
     .bad-txt { color: var(--bad); }
     .warn-txt { color: var(--warn); }
-
-    .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .panel h2 { font-size: 16px; line-height: 1.3; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .panel h2 { font-size: 16px; }
     .section-title-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
-
+    .banner {
+      padding: 10px 12px; border-radius: 12px; font-size: 13px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .banner.good { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.35); }
+    .banner.warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); }
+    .banner.bad { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); }
     .bar-wrap { background: rgba(15, 23, 42, 0.85); border-radius: 999px; height: 11px; overflow: hidden; }
     .bar { height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); width: 0%; transition: width 0.25s; }
-
-    .meta { font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-    @media (min-width: 760px) {
-      .meta.row-meta { flex-direction: row; flex-wrap: wrap; gap: 12px; }
-    }
-
+    .meta { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    @media (min-width: 780px) { .meta.row-meta { flex-direction: row; flex-wrap: wrap; gap: 12px; } }
     .form-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-    @media (min-width: 600px) {
+    @media (min-width: 640px) {
       .form-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .form-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-
-    .card {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-      display: flex; flex-direction: column; gap: 10px;
+    .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
     }
+    @media (min-width: 720px) { .summary-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .summary-strip div span { font-size: 11px; color: var(--muted); display: block; }
+    .summary-strip div strong { font-size: 14px; }
+    .card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
     .card-head { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: baseline; }
+    .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
+    .pill.ok { color: var(--good); border-color: rgba(34, 197, 94, 0.45); }
+    .pill.no { color: var(--warn); border-color: rgba(245, 158, 11, 0.45); }
+    .pill.bad { color: var(--bad); border-color: rgba(239, 68, 68, 0.45); }
     .card-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
-    @media (min-width: 560px) {
-      .card-actions.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    .log { max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
-    .log div { padding: 10px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.72); border-left: 3px solid var(--accent); line-height: 1.35; }
+    @media (min-width: 580px) { .card-actions.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .toggle-row { display: inline-flex; gap: 6px; background: var(--bg); padding: 4px; border-radius: 11px; border: 1px solid var(--border); }
+    .toggle-row button { min-height: 36px; padding: 6px 12px; border: none; background: transparent; color: var(--muted); border-radius: 8px; }
+    .toggle-row button.active { background: var(--accent); color: #04101d; font-weight: 700; }
+    .income-table { display: flex; flex-direction: column; gap: 6px; }
+    .income-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.6); font-size: 13.5px; }
+    .income-row.total { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); font-weight: 700; }
+    .goals-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 640px) { .goals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .goal-item { padding: 10px 12px; border-radius: 11px; background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 13px; }
+    .goal-item.done { border-color: rgba(34, 197, 94, 0.45); }
+    .log { max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .log div { padding: 9px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.72); border-left: 3px solid var(--accent); line-height: 1.35; }
     .log div.bad { border-left-color: var(--bad); }
     .log div.good { border-left-color: var(--good); }
     .log div.warn { border-left-color: var(--warn); }
-
-    canvas { width: 100%; height: 200px; background: rgba(15, 23, 42, 0.7); border-radius: 12px; display: block; }
-
+    canvas { width: 100%; height: 210px; background: rgba(15, 23, 42, 0.7); border-radius: 12px; display: block; }
     .tab-view { display: none; flex-direction: column; gap: 12px; }
     .tab-view.active { display: flex; }
-
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       background: rgba(11, 16, 32, 0.96); backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px;
     }
-    .nav-btn {
-      min-height: 48px; padding: 6px 4px; font-size: 11.5px; border-radius: 10px;
-      background: transparent; border-color: transparent; color: var(--muted);
-    }
-    .nav-btn.active {
-      background: var(--card-2); border-color: var(--accent); color: var(--text);
-    }
+    .nav-btn { min-height: 48px; padding: 5px 1px; font-size: 9.8px; border-radius: 9px; background: transparent; border-color: transparent; color: var(--muted); }
+    .nav-btn.active { background: var(--card-2); border-color: var(--accent); color: var(--text); }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
       <div class="topbar-head">
-        <div>
-          <h1>Рента и капитал</h1>
-          <p id="dateLabel">Год 1, Месяц 1 · Инфляция: 7.0%</p>
-        </div>
+        <h1>Рента и капитал</h1>
+        <p id="dateLabel">Год 1, Месяц 1, День 1 · Москва</p>
       </div>
       <div class="time-actions">
-        <button class="primary" id="nextMonthBtn">+1 мес</button>
-        <button id="nextYearBtn">+12 мес</button>
+        <button class="primary" id="nextDayBtn">+1 дн</button>
+        <button id="nextMonthBtn">+30 дн</button>
+        <button id="nextYearBtn">+1 год</button>
+        <button class="warn" id="eventBtn">Событие</button>
         <button id="resetBtn">Сброс</button>
       </div>
     </header>
@@ -159,51 +149,180 @@
       <div class="kpi"><span>Наличные</span><strong id="cashKpi">0 ₽</strong></div>
       <div class="kpi"><span>Вклад (9%)</span><strong id="depositKpi">0 ₽</strong></div>
       <div class="kpi"><span>Чистый капитал</span><strong id="netWorthKpi">0 ₽</strong></div>
-      <div class="kpi"><span>Поток / мес</span><strong id="flowKpi">0 ₽</strong></div>
-      <div class="kpi"><span>Аренда чистыми</span><strong id="rentKpi" class="good-txt">0 ₽</strong></div>
-      <div class="kpi"><span>Расходы / мес</span><strong id="expenseKpi" class="bad-txt">0 ₽</strong></div>
-      <div class="kpi"><span>Сэкономлено %</span><strong id="savedInterestKpi" class="good-txt">0 ₽</strong></div>
-      <div class="kpi"><span>Возврат НДФЛ</span><strong id="taxRefundKpi" class="good-txt">0 ₽</strong></div>
+      <div class="kpi"><span>Поток / день</span><strong id="flowDayKpi">0 ₽</strong></div>
+      <div class="kpi"><span>Игрок / Уровень</span><strong id="playerLevelKpi">Ур. 1</strong></div>
+      <div class="kpi"><span>Рейтинг стратегии</span><strong id="ratingKpi" class="good-txt">0</strong></div>
+      <div class="kpi"><span>ПДН (нагрузка)</span><strong id="dtiKpi">0%</strong></div>
+      <div class="kpi"><span>Вычеты (1 раз/игра)</span><strong id="taxRefundKpi" class="good-txt">Доступны</strong></div>
     </section>
 
     <main id="tab-overview" class="tab-view active">
+      <div id="eventBanner" class="banner">Последнее событие: симулятор готов к работе.</div>
       <section class="panel">
         <div class="section-title-row">
-          <h2>Самоокупаемость</h2>
+          <h2>Самоокупаемость и прогресс стратегии</h2>
           <strong id="selfSustainedBadge" class="warn-txt">В процессе</strong>
         </div>
         <div class="bar-wrap"><div class="bar" id="coverageBar"></div></div>
         <div class="meta row-meta">
-          <span id="coverageText">Покрытие: 0%</span>
-          <span id="taxSummaryText">Налог на аренду: 0 ₽/мес</span>
-          <span id="cleaningSummaryText">Клининг: 0 ₽/мес</span>
-          <span id="propertyTaxText">Налог на имущество: ~0 ₽/год</span>
-          <span id="refundBaseText">База вычета по %: 0 / 3 000 000 ₽</span>
-          <span id="salaryText">Зарплата / быт: 0 / 0 ₽</span>
+          <span id="coverageText">Покрытие арендой: 0%</span>
+          <span id="levelProgressText">Уровень 1 · Новичок</span>
+          <span id="eligibleProgramsText">Льготы: —</span>
         </div>
       </section>
-
       <section class="panel">
-        <h2>Динамика капитала</h2>
+        <div class="section-title-row">
+          <h2>Цели и достижения</h2>
+          <span id="goalsCounter" class="pill ok">0 / 5</span>
+        </div>
+        <div id="goalsGrid" class="goals-grid"></div>
+      </section>
+      <section class="panel">
+        <div class="section-title-row">
+          <h2>Динамика капитала и потока</h2>
+          <div class="meta row-meta">
+            <span style="color:#38bdf8">— Капитал</span>
+            <span style="color:#22c55e">— Чистый поток / мес</span>
+          </div>
+        </div>
         <canvas id="chart"></canvas>
       </section>
-
       <section class="panel">
         <h2>Последние события</h2>
         <div class="log" id="overviewLog"></div>
       </section>
     </main>
 
+    <main id="tab-income" class="tab-view">
+      <section class="panel">
+        <div class="section-title-row">
+          <h2>Доходы и расходы</h2>
+          <div class="toggle-row">
+            <button id="modeDayBtn" class="active">По суткам</button>
+            <button id="modeMonthBtn">В месяц (30 дн)</button>
+          </div>
+        </div>
+        <div class="income-table" id="incomeTable"></div>
+        <div class="meta">
+          <span id="incomeNote">Зарплата указана после НДФЛ; проценты по вкладу облагаются налогом раз в год сверх лимита.</span>
+        </div>
+      </section>
+    </main>
+
+    <main id="tab-profile" class="tab-view">
+      <section class="panel">
+        <div class="section-title-row">
+          <h2>Анкета игрока и рейтинг стратегии</h2>
+          <span id="profileRankBadge" class="pill ok">Ур. 1 · Рейтинг 0</span>
+        </div>
+        <div class="form-grid cols-3">
+          <div class="field">
+            <label for="playerNameInput">Имя игрока</label>
+            <input type="text" id="playerNameInput" maxlength="32" value="Игрок" placeholder="Введите имя" />
+          </div>
+          <div class="field">
+            <label for="ageInput">Возраст (лет)</label>
+            <input type="number" id="ageInput" min="18" max="75" value="31" />
+          </div>
+          <div class="field">
+            <label for="citySelect">Город</label>
+            <select id="citySelect">
+              <option value="derbent">Дербент</option>
+              <option value="murmansk">Мурманск (Арктика)</option>
+              <option value="moscow">Москва</option>
+              <option value="spb">Санкт-Петербург</option>
+              <option value="ekb">Екатеринбург</option>
+              <option value="kazan">Казань</option>
+              <option value="belgorod">Белгород (приграничье)</option>
+              <option value="krasnodar">Краснодар</option>
+              <option value="sochi">Сочи</option>
+              <option value="novorossiysk">Новороссийск</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="childrenSelect">Дети / семья</label>
+            <select id="childrenSelect">
+              <option value="none">Без детей</option>
+              <option value="child_under_6" selected>Ребёнок до 6 лет</option>
+              <option value="multi_child">Многодетная семья (3+ детей)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sectorSelect">Сфера занятости</label>
+            <select id="sectorSelect">
+              <option value="general">Офис / бизнес</option>
+              <option value="it">IT-компания (аккредитованная)</option>
+              <option value="social">Медицина / образование / культура</option>
+              <option value="opk">ОПК / госсектор</option>
+              <option value="border">Защита приграничья / СВО</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="salaryInput">Зарплата gross в мес (₽)</label>
+            <input type="number" id="salaryInput" min="0" step="5000" value="185000" />
+          </div>
+          <div class="field">
+            <label for="pitRateSelect">Ставка НДФЛ с зарплаты</label>
+            <select id="pitRateSelect">
+              <option value="0.13" selected>13% (базовая)</option>
+              <option value="0.15">15% (повышенная)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid cols-3">
+          <div class="field"><label for="fuelInput">Заправка (₽/мес)</label><input type="number" id="fuelInput" min="0" step="1000" value="16000" /></div>
+          <div class="field"><label for="carInput">Авто: ТО, мойка, ОСАГО (₽/мес)</label><input type="number" id="carInput" min="0" step="1000" value="15000" /></div>
+          <div class="field"><label for="foodInput">Продукты (₽/мес)</label><input type="number" id="foodInput" min="0" step="1000" value="42000" /></div>
+          <div class="field"><label for="internetInput">Интернет и связь (₽/мес)</label><input type="number" id="internetInput" min="0" step="200" value="1800" /></div>
+          <div class="field"><label for="leisureInput">Отдых и развлечения (₽/мес)</label><input type="number" id="leisureInput" min="0" step="1000" value="24000" /></div>
+        </div>
+
+        <div class="summary-strip">
+          <div><span>Быт всего</span><strong id="sumLiving">0 ₽</strong></div>
+          <div><span>Уровень</span><strong id="sumLevel">1</strong></div>
+          <div><span>Рейтинг</span><strong id="sumRating">0</strong></div>
+          <div><span>Статус льгот</span><strong id="sumEligibility">—</strong></div>
+        </div>
+
+        <div class="card-actions two">
+          <button class="primary" id="saveProfileBtn">Сохранить анкету</button>
+          <button id="presetCityBtn">Подставить средние по городу</button>
+        </div>
+      </section>
+    </main>
+
     <main id="tab-catalog" class="tab-view">
       <section class="panel">
-        <h2>Каталог недвижимости</h2>
-        <div id="catalog" class="form-grid"></div>
+        <div class="section-title-row">
+          <h2>Недвижимость и ипотека</h2>
+          <div style="min-width:180px">
+            <select id="bankSelect">
+              <option value="sber">Сбербанк</option>
+              <option value="vtb">ВТБ</option>
+              <option value="psb">ПСБ</option>
+              <option value="alfa">Альфа-Банк</option>
+            </select>
+          </div>
+        </div>
+        <div id="catalog" class="form-grid cols-2"></div>
+      </section>
+    </main>
+
+    <main id="tab-auto" class="tab-view">
+      <section class="panel">
+        <h2>Популярные авто и автокредиты</h2>
+        <div id="autoCatalog" class="form-grid cols-2"></div>
+      </section>
+      <section class="panel">
+        <h2>Мои автомобили</h2>
+        <div id="garage" class="form-grid"></div>
       </section>
     </main>
 
     <main id="tab-portfolio" class="tab-view">
       <section class="panel">
-        <h2>Настройки портфеля и налогов</h2>
+        <h2>Настройки налогов и досрочки</h2>
         <div class="form-grid cols-3">
           <div class="field">
             <label for="rentTaxSelect">Налог на аренду</label>
@@ -226,16 +345,15 @@
           </div>
         </div>
       </section>
-
       <section class="panel">
-        <h2>Мои объекты</h2>
+        <h2>Мои объекты недвижимости</h2>
         <div id="portfolio" class="form-grid"></div>
       </section>
     </main>
 
     <main id="tab-bank" class="tab-view">
       <section class="panel">
-        <h2>Вклады и кредиты</h2>
+        <h2>Вклады и потребительские кредиты</h2>
         <div class="field">
           <label for="txAmount">Сумма операции (₽)</label>
           <input type="number" id="txAmount" value="300000" step="50000" min="10000" />
@@ -243,14 +361,59 @@
         <div class="card-actions two">
           <button class="good" id="toDepositBtn">Положить на вклад</button>
           <button id="fromDepositBtn">Снять со вклада</button>
-          <button class="warn" id="takeLoanBtn">Взять кредит (18%, 36 мес)</button>
+          <button class="warn" id="takeLoanBtn">Кредит (18%, 36 мес)</button>
           <button id="payLoanBtn">Погасить кредит досрочно</button>
         </div>
         <div id="debtsBox" class="meta"></div>
       </section>
+
+      <section class="panel">
+        <div class="section-title-row">
+          <h2>Кредит под залог недвижимости</h2>
+          <span class="pill bad">15.5% · риск изъятия</span>
+        </div>
+        <div class="meta">
+          <span>Ставка ниже потребительского кредита (15.5% вместо 18%), срок 120 мес, лимит до 60% от чистого капитала в объекте. При глубоком минусе по наличным (ниже −150 000 ₽ на протяжении 30 дней) банк вправе изъять заложенный объект.</span>
+        </div>
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="collateralSelect">Объект для залога</label>
+            <select id="collateralSelect"></select>
+          </div>
+          <div class="field">
+            <label for="collateralAmount">Сумма залогового кредита (₽)</label>
+            <input type="number" id="collateralAmount" value="1000000" step="100000" min="100000" />
+          </div>
+        </div>
+        <div class="card-actions two">
+          <button class="warn" id="takeCollateralLoanBtn">Взять под залог (15.5%)</button>
+          <button id="payCollateralLoanBtn">Погасить залоговый кредит</button>
+        </div>
+        <div id="collateralBox" class="meta"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title-row">
+          <h2>Налоговые вычеты (один раз за игру)</h2>
+          <span id="refundStatusPill" class="pill ok">Проверяется</span>
+        </div>
+        <div class="meta" id="refundDetailsBox"></div>
+        <div class="card-actions two">
+          <button class="good" id="claimPropRefundBtn">Получить вычет за покупку (до 260 000 ₽)</button>
+          <button class="primary" id="claimIntRefundBtn">Получить вычет по % ипотеки (до 390 000 ₽)</button>
+        </div>
+      </section>
     </main>
 
     <main id="tab-log" class="tab-view">
+      <section class="panel">
+        <h2>Сохранение и экспорт (JSON)</h2>
+        <div class="card-actions two">
+          <button class="primary" id="exportSaveBtn">Экспортировать JSON</button>
+          <button id="importSaveBtn">Импортировать JSON</button>
+        </div>
+        <textarea id="saveJsonBox" placeholder="Здесь появится JSON сохранения или вставьте сохранённый текст для импорта..."></textarea>
+      </section>
       <section class="panel">
         <h2>Журнал событий</h2>
         <div class="log" id="log"></div>
@@ -260,32 +423,79 @@
 
   <nav class="bottom-nav" aria-label="Навигация">
     <button class="nav-btn active" data-tab="overview">Обзор</button>
-    <button class="nav-btn" data-tab="catalog">Каталог</button>
+    <button class="nav-btn" data-tab="income">Доходы</button>
+    <button class="nav-btn" data-tab="profile">Анкета</button>
+    <button class="nav-btn" data-tab="catalog">Ипотека</button>
+    <button class="nav-btn" data-tab="auto">Авто</button>
     <button class="nav-btn" data-tab="portfolio">Портфель</button>
     <button class="nav-btn" data-tab="bank">Банк</button>
     <button class="nav-btn" data-tab="log">Журнал</button>
   </nav>
 
   <script>
-    const STORAGE_KEY = 'rent_capital_sim_v9';
-    const MIN_HOLD_MONTHS = 60;
+    const STORAGE_KEY = 'rent_capital_sim_daily_v15';
+    const DAYS_PER_MONTH = 30;
+    const DAYS_PER_YEAR = 360;
+    const KEY_RATE = 0.14;
+    const MIN_HOLD_DAYS = 60 * DAYS_PER_MONTH;
     const SALE_GAIN_TAX_RATE = 0.13;
     const PROPERTY_TAX_RATE = 0.005;
-    const MORTGAGE_REFUND_RATE = 0.13;
-    const MORTGAGE_REFUND_BASE_CAP = 3000000;
+    const DEPOSIT_TAX_FREE_INTEREST = 210000;
+    const PROPERTY_REFUND_MAX = 260000;
+    const INTEREST_REFUND_MAX = 390000;
+    const COLLATERAL_RATE = 0.155;
+    const COLLATERAL_MONTHS = 120;
 
-    const TEMPLATES = [
-      { id: 'studio', name: 'Студия у метро', price: 4500000, rentLong: 36000, rentShort: 56000, hoa: 5500, cleanLong: 1500, cleanShort: 13500, repairCycle: 72, repairCost: 320000 },
-      { id: 'flat', name: 'Квартира 2-комн.', price: 8200000, rentLong: 64000, rentShort: 98000, hoa: 9500, cleanLong: 2500, cleanShort: 21000, repairCycle: 96, repairCost: 650000 },
-      { id: 'town', name: 'Таунхаус с участком', price: 14500000, rentLong: 112000, rentShort: 175000, hoa: 15000, cleanLong: 4000, cleanShort: 34000, repairCycle: 120, repairCost: 1250000 }
+    const LEVEL_TITLES = [
+      'Новичок', 'Практик', 'Инвестор', 'Рантье', 'Стратег',
+      'Портфельный управляющий', 'Магнат', 'Архитектор капитала'
+    ];
+
+    const GOALS = [
+      { id: 'cushion', title: 'Подушка 3+ мес', bonus: 25, check: (s) => s.deposit >= s.livingCost * 3 },
+      { id: 'two_props', title: 'Портфель из 2+ объектов', bonus: 40, check: (s) => s.properties.length >= 2 },
+      { id: 'break_even', title: 'Самоокупаемость аренды', bonus: 60, check: (s) => s.reachedBreakEven },
+      { id: 'debt_free_prop', title: 'Ипотека закрыта', bonus: 50, check: (s) => s.properties.length > 0 && s.properties.every(p => p.mortgagePrincipal <= 1) },
+      { id: 'nw_10m', title: 'Капитал 10 млн ₽', bonus: 80, check: (s, nw) => nw >= 10000000 }
+    ];
+
+    const CITIES = {
+      derbent: { label: 'Дербент', factor: 0.62, salary: 68000, fuel: 9000, car: 7000, food: 21000, internet: 1200, leisure: 7500, arctic: false, border: false },
+      murmansk: { label: 'Мурманск', factor: 0.92, salary: 128000, fuel: 12000, car: 10500, food: 33000, internet: 1600, leisure: 12000, arctic: true, border: false },
+      moscow: { label: 'Москва', factor: 1.45, salary: 185000, fuel: 16000, car: 15000, food: 42000, internet: 1800, leisure: 24000, arctic: false, border: false },
+      spb: { label: 'Санкт-Петербург', factor: 1.15, salary: 135000, fuel: 13500, car: 12000, food: 34000, internet: 1600, leisure: 16500, arctic: false, border: false },
+      ekb: { label: 'Екатеринбург', factor: 0.86, salary: 105000, fuel: 11500, car: 9500, food: 27000, internet: 1400, leisure: 12000, arctic: false, border: false },
+      kazan: { label: 'Казань', factor: 0.90, salary: 102000, fuel: 11000, car: 9500, food: 26500, internet: 1400, leisure: 12500, arctic: false, border: false },
+      belgorod: { label: 'Белгород', factor: 0.74, salary: 88000, fuel: 10000, car: 8500, food: 24000, internet: 1300, leisure: 8500, arctic: false, border: true },
+      krasnodar: { label: 'Краснодар', factor: 0.88, salary: 96000, fuel: 11500, car: 9500, food: 26000, internet: 1400, leisure: 13000, arctic: false, border: false },
+      sochi: { label: 'Сочи', factor: 1.32, salary: 118000, fuel: 13000, car: 12500, food: 35000, internet: 1600, leisure: 21000, arctic: false, border: false },
+      novorossiysk: { label: 'Новороссийск', factor: 0.95, salary: 104000, fuel: 12000, car: 10000, food: 28000, internet: 1400, leisure: 13500, arctic: false, border: false }
+    };
+
+    const BANKS = {
+      sber: { name: 'Сбербанк', marketSpread: 0.042, downMin: 0.20 },
+      vtb: { name: 'ВТБ', marketSpread: 0.048, downMin: 0.201 },
+      psb: { name: 'ПСБ', marketSpread: 0.045, downMin: 0.20 },
+      alfa: { name: 'Альфа-Банк', marketSpread: 0.040, downMin: 0.201 }
+    };
+
+    const REAL_ESTATE_TEMPLATES = [
+      { id: 'new_flat', title: 'Квартира в новостройке', kind: 'newbuild', price: 7600000, rentLong: 54000, rentShort: 82000, hoa: 7000, cleanLong: 2000, cleanShort: 18000, repairCycleDays: 108 * 30, repairCost: 450000 },
+      { id: 'sec_flat', title: 'Квартира на вторичке', kind: 'secondary', price: 6400000, rentLong: 49000, rentShort: 71000, hoa: 7800, cleanLong: 2200, cleanShort: 17000, repairCycleDays: 72 * 30, repairCost: 700000 },
+      { id: 'house_build', title: 'Строительство дома (ИЖС)', kind: 'build', price: 11200000, rentLong: 86000, rentShort: 135000, hoa: 11000, cleanLong: 3500, cleanShort: 26000, repairCycleDays: 120 * 30, repairCost: 950000 },
+      { id: 'land_plot', title: 'Земельный участок', kind: 'land', price: 2900000, rentLong: 12000, rentShort: 18000, hoa: 1800, cleanLong: 800, cleanShort: 2500, repairCycleDays: 180 * 30, repairCost: 140000 }
+    ];
+
+    const CAR_TEMPLATES = [
+      { id: 'vesta', name: 'Lada Vesta SW', price: 1750000, fuelAdd: 5500, maintAdd: 4500, domestic: true },
+      { id: 'jolion', name: 'Haval Jolion', price: 2550000, fuelAdd: 7000, maintAdd: 6500, domestic: false },
+      { id: 'tiggo7', name: 'Chery Tiggo 7 Pro Max', price: 3150000, fuelAdd: 8000, maintAdd: 7500, domestic: false },
+      { id: 'solaris', name: 'Solaris HC', price: 2350000, fuelAdd: 6500, maintAdd: 6000, domestic: false },
+      { id: 'monjaro', name: 'Geely Monjaro', price: 4650000, fuelAdd: 9500, maintAdd: 11000, domestic: false }
     ];
 
     const fmt = (n) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)) + ' ₽';
-
-    function readPositiveNumber(id) {
-      const v = Number(document.getElementById(id)?.value);
-      return Number.isFinite(v) && v > 0 ? v : 0;
-    }
+    const num = (v, fallback = 0) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : fallback; };
 
     function annuityPayment(principal, annualRate, months) {
       if (principal <= 0 || months <= 0) return 0;
@@ -297,45 +507,57 @@
       if (principal <= 0) return 0;
       const r = annualRate / 12;
       if (payment <= principal * r) return Infinity;
-      const ratio = 1 - (principal * r) / payment;
-      return Math.max(1, Math.ceil(-Math.log(ratio) / Math.log(1 + r)));
+      return Math.max(1, Math.ceil(-Math.log(1 - (principal * r) / payment) / Math.log(1 + r)));
     }
 
-    function simulateRemainingInterest(principal, annualRate, payment, monthsLeft) {
-      if (principal <= 0 || monthsLeft <= 0 || payment <= 0) return 0;
-      const r = annualRate / 12;
-      let bal = principal, interestSum = 0;
-      const cap = Math.min(monthsLeft, 600);
-      for (let i = 0; i < cap && bal > 0.01; i++) {
-        const interest = bal * r;
-        const pay = Math.min(payment, bal + interest);
-        interestSum += interest;
-        bal = Math.max(0, bal - Math.max(0, pay - interest));
-      }
-      return interestSum;
+    function calcLivingFromExpenses(exp) {
+      return num(exp.fuel) + num(exp.car) + num(exp.food) + num(exp.internet) + num(exp.leisure);
+    }
+
+    function getLevelFromRating(rating) {
+      const level = Math.max(1, Math.floor(Math.max(0, rating) / 100) + 1);
+      const title = LEVEL_TITLES[Math.min(LEVEL_TITLES.length - 1, level - 1)];
+      return { level, title, nextAt: level * 100 };
+    }
+
+    function addRating(points, reason) {
+      const prevLevel = getLevelFromRating(state.rating || 0).level;
+      state.rating = Math.max(0, (state.rating || 0) + points);
+      const next = getLevelFromRating(state.rating);
+      if (next.level > prevLevel) addLog(`Новый уровень ${next.level} («${next.title}»)! ${reason}.`, 'good');
     }
 
     function freshState() {
+      const c = CITIES.moscow;
+      const expenses = { fuel: c.fuel, car: c.car, food: c.food, internet: c.internet, leisure: c.leisure };
       return {
         activeTab: 'overview',
-        month: 1,
+        incomeView: 'day',
+        day: 1,
         inflation: 0.07,
+        pitRate: 0.13,
         rentTaxRate: 0.06,
         prepayMode: 'payment',
-        savedInterestTotal: 0,
-        mortgageInterestPaidYear: 0,
-        mortgageInterestBaseUsed: 0,
+        selectedBank: 'sber',
+        rating: 10,
+        completedGoals: [],
+        depositInterestYear: 0,
+        propertyRefundUsed: false,
+        interestRefundUsed: false,
+        mortgageInterestPaidTotal: 0,
         taxRefundTotal: 0,
-        cash: 1800000,
-        deposit: 500000,
-        salary: 95000,
-        livingCost: 55000,
-        loanPrincipal: 0,
-        loanPayment: 0,
-        loanMonthsLeft: 0,
+        cash: 2500000,
+        deposit: 700000,
+        profile: { name: 'Игрок', city: 'moscow', age: 31, children: 'child_under_6', sector: 'general', expenses },
+        salary: c.salary,
+        livingCost: calcLivingFromExpenses(expenses),
+        loanPrincipal: 0, loanPayment: 0, loanMonthsLeft: 0,
+        collateralPrincipal: 0, collateralPayment: 0, collateralMonthsLeft: 0,
+        collateralPropertyUid: null, collateralDefaultDays: 0,
         properties: [],
-        history: [{ m: 1, net: 2300000, rent: 0 }],
-        logs: [{ t: 'good', text: 'Мобильная версия готова: переключайте разделы внизу экрана.' }],
+        cars: [],
+        history: [{ d: 1, net: 3200000, flow: 0 }],
+        logs: [{ t: 'good', text: 'Симулятор v15 готов: цели, рефинансирование, НДФЛ и налог на вклады.' }],
         reachedBreakEven: false
       };
     }
@@ -343,41 +565,97 @@
     let state = (() => {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...freshState(), ...JSON.parse(raw) } : freshState();
+        const base = freshState();
+        if (!raw) return base;
+        const p = JSON.parse(raw);
+        return {
+          ...base, ...p,
+          completedGoals: Array.isArray(p.completedGoals) ? p.completedGoals : [],
+          profile: { ...base.profile, ...(p.profile || {}), expenses: { ...base.profile.expenses, ...((p.profile && p.profile.expenses) || {}) } }
+        };
       } catch { return freshState(); }
     })();
 
-    function save() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-    }
-    function addLog(text, t = 'info') {
-      state.logs.unshift({ t, text: `М${state.month}: ${text}` });
-      state.logs = state.logs.slice(0, 60);
-    }
-    function priceFactor() { return Math.pow(1 + state.inflation / 12, state.month - 1); }
+    let resetArmed = false;
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function addLog(text, t = 'info') { state.logs.unshift({ t, text: `Д${state.day}: ${text}` }); state.logs = state.logs.slice(0, 90); }
+    function cityInfo() { return CITIES[state.profile?.city] || CITIES.moscow; }
+    function bankInfo() { return BANKS[state.selectedBank] || BANKS.sber; }
+    function priceFactor() { return cityInfo().factor * Math.pow(1 + state.inflation / DAYS_PER_YEAR, state.day - 1); }
 
-    function calcSaleTax(p) {
-      if (p.monthsOwned >= MIN_HOLD_MONTHS) return 0;
-      const saleFee = p.value * 0.05;
-      const taxableGain = Math.max(0, p.value - saleFee - p.purchasePrice);
-      return taxableGain * SALE_GAIN_TAX_RATE;
+    function netWorthValue() {
+      return state.cash + state.deposit - state.loanPrincipal - state.collateralPrincipal +
+        state.properties.reduce((s, p) => s + p.value - p.mortgagePrincipal, 0) +
+        state.cars.reduce((s, c) => s + c.value - c.loanPrincipal, 0);
+    }
+
+    function evaluateGoals() {
+      const nw = netWorthValue();
+      for (const g of GOALS) {
+        if (!state.completedGoals.includes(g.id) && g.check(state, nw)) {
+          state.completedGoals.push(g.id);
+          addRating(g.bonus, `цель «${g.title}»`);
+          addLog(`Цель выполнена: «${g.title}» (+${g.bonus} рейтинга).`, 'good');
+        }
+      }
+    }
+
+    function evaluatePrograms(tplKind) {
+      const c = cityInfo();
+      const pr = state.profile;
+      const eligible = [];
+      if (c.arctic && (pr.age <= 35 || pr.children === 'multi_child' || ['social', 'opk', 'border'].includes(pr.sector)) && ['newbuild', 'build', 'secondary'].includes(tplKind)) {
+        eligible.push({ code: 'arctic', name: 'Арктическая ипотека', rate: 0.02, months: 240, down: 0.20 });
+      }
+      if (pr.children !== 'none' && ['newbuild', 'build'].includes(tplKind)) {
+        eligible.push({ code: 'family', name: 'Семейная ипотека', rate: 0.06, months: 300, down: 0.201 });
+      }
+      if (pr.sector === 'it' && pr.age <= 50 && !['moscow', 'spb'].includes(pr.city) && ['newbuild', 'build'].includes(tplKind)) {
+        eligible.push({ code: 'it', name: 'IT-ипотека', rate: 0.06, months: 300, down: 0.201 });
+      }
+      const b = bankInfo();
+      const baseRate = tplKind === 'land' ? KEY_RATE + 0.075 : KEY_RATE + b.marketSpread;
+      const market = { code: 'market', name: `Базовая (${b.name})`, rate: baseRate, months: tplKind === 'land' ? 180 : 240, down: Math.max(b.downMin, tplKind === 'land' ? 0.30 : 0.20) };
+      return { best: eligible[0] || market, eligible, market };
+    }
+
+    function evaluateAutoProgram(carTpl) {
+      const pr = state.profile;
+      const c = cityInfo();
+      const promoOk = (carTpl.domestic || pr.children === 'multi_child' || pr.sector === 'social' || c.border) && pr.age >= 20;
+      return { promoOk, promoRate: 0.099, marketRate: KEY_RATE + 0.065, down: promoOk ? 0.20 : 0.25, months: 60 };
     }
 
     function computePropertyMonthEconomics(p, simulateVacancy = false) {
       const isShort = p.rentalMode === 'short';
       const baseRate = isShort ? p.rentShort : p.rentLong;
-      const seasonFactor = isShort ? (0.85 + 0.30 * Math.sin((state.month / 12) * Math.PI * 2)) : 1;
+      const seasonFactor = isShort ? (0.85 + 0.30 * Math.sin((state.day / DAYS_PER_YEAR) * Math.PI * 2)) : 1;
       let vacancyRate = isShort ? 0.24 : 0.06;
       if (simulateVacancy) {
-        const jitter = (Math.random() - 0.5) * (isShort ? 0.16 : 0.08);
-        vacancyRate = Math.max(0, Math.min(isShort ? 0.55 : 0.30, vacancyRate + jitter));
+        vacancyRate = Math.max(0, Math.min(isShort ? 0.55 : 0.30, vacancyRate + (Math.random() - 0.5) * (isShort ? 0.14 : 0.06)));
       }
       const occupancy = 1 - vacancyRate;
-      const rentGross = baseRate * seasonFactor * occupancy;
-      const rentTax = rentGross * state.rentTaxRate;
-      const rentNet = rentGross - rentTax;
+      const rentNet = baseRate * seasonFactor * occupancy * (1 - state.rentTaxRate);
       const cleaning = isShort ? p.cleanShort * occupancy : p.cleanLong * (occupancy < 0.99 ? 1.5 : 0.5);
-      return { occupancy, vacancyRate, rentGross, rentTax, rentNet, cleaning };
+      return { occupancy, rentNet, cleaning };
+    }
+
+    function computeSnapshotMonthly() {
+      let rentNet = 0, hoa = 0, clean = 0, mortgage = 0;
+      for (const p of state.properties) {
+        const econ = computePropertyMonthEconomics(p, false);
+        rentNet += econ.rentNet; hoa += p.hoa; clean += econ.cleaning;
+        if (p.mortgagePrincipal > 0) mortgage += p.mortgagePayment;
+      }
+      const carLoan = state.cars.reduce((s, c) => s + (c.loanPrincipal > 0 ? c.loanPayment : 0), 0);
+      const carRun = state.cars.reduce((s, c) => s + c.fuelAdd + c.maintAdd, 0);
+      const loanPay = state.loanPrincipal > 0 ? state.loanPayment : 0;
+      const colPay = state.collateralPrincipal > 0 ? state.collateralPayment : 0;
+      const depositIncome = state.deposit * (0.09 / 12);
+      const netSalary = state.salary * (1 - (state.pitRate || 0.13));
+      const totalIncome = netSalary + rentNet + depositIncome;
+      const totalExpense = state.livingCost + hoa + clean + mortgage + carLoan + carRun + loanPay + colPay;
+      return { netSalary, rentNet, hoa, clean, mortgage, carLoan, carRun, loanPay, colPay, depositIncome, totalIncome, totalExpense, netFlow: totalIncome - totalExpense };
     }
 
     function applyCashOrDepositDebit(amount, reason, type = 'warn') {
@@ -389,6 +667,46 @@
       }
     }
 
+    function triggerRandomEvent(manual = false) {
+      const roll = Math.random();
+      if (roll < 0.30) {
+        const bonus = Math.round(state.salary * 0.25);
+        state.cash += bonus;
+        addRating(8, 'премия и рост резерва');
+        addLog(`Событие: премия на работе +${fmt(bonus)}.`, 'good');
+      } else if (roll < 0.60 && state.properties.length > 0) {
+        const p = state.properties[Math.floor(Math.random() * state.properties.length)];
+        const loss = Math.round(p.rentLong * 0.5);
+        applyCashOrDepositDebit(loss, `Простой арендаторов в «${p.name}»`, 'warn');
+        addLog(`Событие: простой арендаторов в «${p.name}» (−${fmt(loss)}).`, 'warn');
+      } else if (roll < 0.85) {
+        const fine = 35000;
+        applyCashOrDepositDebit(fine, 'Внеплановый ремонт / штраф', 'bad');
+        addLog(`Событие: внеплановый бытовой расход −${fmt(fine)}.`, 'bad');
+      } else {
+        state.inflation = Math.max(0.04, Math.min(0.13, state.inflation + (manual ? 0.008 : 0.004)));
+        addLog(`Событие: инфляция скорректирована до ${(state.inflation * 100).toFixed(1)}%.`, 'warn');
+      }
+      if (manual) { save(); render(); }
+    }
+
+    function refinanceMortgage(uid) {
+      const p = state.properties.find(x => x.uid === uid);
+      if (!p || p.mortgagePrincipal <= 0) return;
+      const sel = document.getElementById(`refi-${uid}`);
+      const targetRate = Number(sel ? sel.value : 0.14);
+      if (targetRate >= p.mortgageRate) { addLog('Выберите ставку ниже текущей по ипотеке.', 'warn'); render(); return; }
+      const fee = p.mortgagePrincipal * 0.01;
+      if (state.cash < fee) { addLog(`Нужно ${fmt(fee)} на комиссию рефинансирования (1%).`, 'bad'); render(); return; }
+      state.cash -= fee;
+      p.mortgageRate = targetRate;
+      p.programName = `Рефинансирование (${(targetRate * 100).toFixed(1)}%)`;
+      p.mortgagePayment = annuityPayment(p.mortgagePrincipal, targetRate, Math.max(1, p.mortgageMonthsLeft));
+      addRating(15, 'рефинансирование ипотеки');
+      addLog(`Рефинансирована ипотека «${p.name}» под ${(targetRate * 100).toFixed(1)}%, комиссия ${fmt(fee)}.`, 'good');
+      save(); render();
+    }
+
     function switchTab(tabName) {
       state.activeTab = tabName;
       document.querySelectorAll('.tab-view').forEach(el => el.classList.toggle('active', el.id === `tab-${tabName}`));
@@ -398,385 +716,640 @@
       if (tabName === 'overview') drawChart();
     }
 
-    function buyProperty(tplId, useMortgage) {
-      const tpl = TEMPLATES.find(x => x.id === tplId);
+    function syncProfileInputs() {
+      const pr = state.profile;
+      document.getElementById('playerNameInput').value = pr.name || 'Игрок';
+      document.getElementById('ageInput').value = pr.age;
+      document.getElementById('citySelect').value = pr.city;
+      document.getElementById('childrenSelect').value = pr.children;
+      document.getElementById('sectorSelect').value = pr.sector;
+      document.getElementById('salaryInput').value = Math.round(state.salary);
+      document.getElementById('pitRateSelect').value = String(state.pitRate || 0.13);
+      document.getElementById('fuelInput').value = Math.round(pr.expenses.fuel);
+      document.getElementById('carInput').value = Math.round(pr.expenses.car);
+      document.getElementById('foodInput').value = Math.round(pr.expenses.food);
+      document.getElementById('internetInput').value = Math.round(pr.expenses.internet);
+      document.getElementById('leisureInput').value = Math.round(pr.expenses.leisure);
+      updateProfileSummary();
+    }
+
+    function updateProfileSummary() {
+      const exp = {
+        fuel: num(document.getElementById('fuelInput').value),
+        car: num(document.getElementById('carInput').value),
+        food: num(document.getElementById('foodInput').value),
+        internet: num(document.getElementById('internetInput').value),
+        leisure: num(document.getElementById('leisureInput').value)
+      };
+      const lvl = getLevelFromRating(state.rating || 0);
+      document.getElementById('sumLiving').textContent = fmt(calcLivingFromExpenses(exp));
+      document.getElementById('sumLevel').textContent = `${lvl.level} (${lvl.title})`;
+      document.getElementById('sumRating').textContent = `${Math.round(state.rating || 0)} / ${lvl.nextAt}`;
+      document.getElementById('profileRankBadge').textContent = `Ур. ${lvl.level} · Рейтинг ${Math.round(state.rating || 0)}`;
+      const prev = state.profile;
+      state.profile = {
+        name: (document.getElementById('playerNameInput').value || 'Игрок').trim(),
+        city: document.getElementById('citySelect').value,
+        age: Math.max(18, Math.min(75, num(document.getElementById('ageInput').value, 31))),
+        children: document.getElementById('childrenSelect').value,
+        sector: document.getElementById('sectorSelect').value,
+        expenses: exp
+      };
+      const ev = evaluatePrograms('newbuild');
+      state.profile = prev;
+      document.getElementById('sumEligibility').textContent = ev.eligible.length ? ev.eligible.map(x => `${x.name} ${x.rate * 100}%`).join(', ') : 'Только базовая';
+    }
+
+    function saveProfile() {
+      const exp = {
+        fuel: num(document.getElementById('fuelInput').value),
+        car: num(document.getElementById('carInput').value),
+        food: num(document.getElementById('foodInput').value),
+        internet: num(document.getElementById('internetInput').value),
+        leisure: num(document.getElementById('leisureInput').value)
+      };
+      state.profile = {
+        name: (document.getElementById('playerNameInput').value || 'Игрок').trim(),
+        city: document.getElementById('citySelect').value,
+        age: Math.max(18, Math.min(75, num(document.getElementById('ageInput').value, 31))),
+        children: document.getElementById('childrenSelect').value,
+        sector: document.getElementById('sectorSelect').value,
+        expenses: exp
+      };
+      state.salary = num(document.getElementById('salaryInput').value);
+      state.pitRate = Number(document.getElementById('pitRateSelect').value) || 0.13;
+      state.livingCost = calcLivingFromExpenses(exp);
+      addLog(`Анкета обновлена: ${state.profile.name}, ${state.profile.age} лет, ${cityInfo().label}.`, 'good');
+      save(); render(); switchTab('overview');
+    }
+
+    function buyProperty(tplId, usePromo) {
+      const tpl = REAL_ESTATE_TEMPLATES.find(x => x.id === tplId);
       if (!tpl) return;
       const pf = priceFactor();
       const price = Math.round(tpl.price * pf);
-      const obj = {
+      const ev = evaluatePrograms(tpl.kind);
+      const prog = usePromo && ev.eligible.length ? ev.best : ev.market;
+      const down = Math.round(price * prog.down);
+      if (state.cash < down) { addLog(`Нужен взнос ${fmt(down)} для «${tpl.title}».`, 'bad'); render(); return; }
+      state.cash -= down;
+      state.properties.push({
         uid: String(Date.now() + Math.random()),
-        name: tpl.name, rentalMode: 'long', purchasePrice: price, value: price,
+        name: tpl.title, kind: tpl.kind, bank: bankInfo().name, programName: prog.name,
+        rentalMode: 'long', purchasePrice: price, value: price,
         rentLong: Math.round(tpl.rentLong * pf), rentShort: Math.round(tpl.rentShort * pf),
         hoa: Math.round(tpl.hoa * pf), cleanLong: Math.round(tpl.cleanLong * pf), cleanShort: Math.round(tpl.cleanShort * pf),
-        lastOccupancy: 0.94, lastCleaning: Math.round(tpl.cleanLong * pf),
-        mortgagePrincipal: 0, mortgageRate: 0, mortgagePayment: 0, mortgageMonthsLeft: 0,
-        savedInterest: 0, monthsOwned: 0, repairCycle: tpl.repairCycle, repairCost: Math.round(tpl.repairCost * pf)
-      };
+        mortgagePrincipal: price - down, mortgageRate: prog.rate,
+        mortgagePayment: annuityPayment(price - down, prog.rate, prog.months),
+        mortgageMonthsLeft: prog.months, daysOwned: 0,
+        repairCycleDays: tpl.repairCycleDays, repairCost: Math.round(tpl.repairCost * pf)
+      });
+      if (usePromo && ev.eligible.length) addRating(25, 'выгодная льготная ипотека');
+      else addRating(10, 'расширение портфеля');
+      addLog(`Куплен «${tpl.title}» (${prog.name} ${(prog.rate * 100).toFixed(1)}%).`, 'good');
+      evaluateGoals(); save(); render(); switchTab('portfolio');
+    }
 
-      if (!useMortgage) {
-        if (state.cash < price) {
-          addLog(`Не хватает наличных для «${tpl.name}».`, 'bad');
-          save(); render(); return;
-        }
-        state.cash -= price; state.properties.push(obj);
-        addLog(`Куплен за наличные: ${tpl.name} за ${fmt(price)}.`, 'good');
-      } else {
-        const down = Math.round(price * 0.25);
-        if (state.cash < down) {
-          addLog(`Нужен взнос 25% (${fmt(down)}) для ипотеки.`, 'bad');
-          save(); render(); return;
-        }
-        const principal = price - down, rate = 0.135, months = 240;
-        state.cash -= down;
-        obj.mortgagePrincipal = principal; obj.mortgageRate = rate;
-        obj.mortgagePayment = annuityPayment(principal, rate, months); obj.mortgageMonthsLeft = months;
-        state.properties.push(obj);
-        addLog(`Взят в ипотеку: ${tpl.name} (взнос ${fmt(down)}).`, 'good');
-      }
-      save(); render(); switchTab('portfolio');
+    function buyCar(carId, usePromo) {
+      const tpl = CAR_TEMPLATES.find(x => x.id === carId);
+      if (!tpl) return;
+      const pf = Math.pow(1 + state.inflation / DAYS_PER_YEAR, state.day - 1);
+      const price = Math.round(tpl.price * pf);
+      const ev = evaluateAutoProgram(tpl);
+      const rate = usePromo && ev.promoOk ? ev.promoRate : ev.marketRate;
+      const down = Math.round(price * ev.down);
+      if (state.cash < down) { addLog(`Нужен взнос ${fmt(down)} на ${tpl.name}.`, 'bad'); render(); return; }
+      state.cash -= down;
+      state.cars.push({
+        uid: String(Date.now() + Math.random()),
+        name: tpl.name, program: usePromo && ev.promoOk ? 'Льготный автокредит' : 'Автокредит',
+        value: price, loanPrincipal: price - down, loanRate: rate,
+        loanPayment: annuityPayment(price - down, rate, ev.months),
+        loanMonthsLeft: ev.months,
+        fuelAdd: Math.round(tpl.fuelAdd * pf), maintAdd: Math.round(tpl.maintAdd * pf)
+      });
+      addLog(`Куплен ${tpl.name} под ${(rate * 100).toFixed(1)}%.`, 'good');
+      save(); render();
+    }
+
+    function sellCar(uid) {
+      const idx = state.cars.findIndex(x => x.uid === uid);
+      if (idx === -1) return;
+      const c = state.cars[idx];
+      state.cash += c.value * 0.85 - c.loanPrincipal;
+      state.cars.splice(idx, 1);
+      addLog(`Продан ${c.name}.`, 'info');
+      save(); render();
     }
 
     function setRentalMode(uid, mode) {
       const p = state.properties.find(x => x.uid === uid);
       if (!p) return;
       p.rentalMode = mode === 'short' ? 'short' : 'long';
-      addLog(`«${p.name}»: режим ${p.rentalMode === 'short' ? 'посуточно' : 'длительный срок'}.`, 'info');
       save(); render();
     }
 
     function prepayMortgage(uid) {
       const p = state.properties.find(x => x.uid === uid);
       if (!p || p.mortgagePrincipal <= 0) return;
-      const requested = readPositiveNumber('prepayAmount');
-      const pay = Math.min(state.cash, p.mortgagePrincipal, requested);
-      if (pay <= 0) {
-        addLog('Недостаточно наличных для досрочки.', 'bad');
-        save(); render(); return;
-      }
-
-      const interestBefore = simulateRemainingInterest(p.mortgagePrincipal, p.mortgageRate, p.mortgagePayment, p.mortgageMonthsLeft);
-      const oldMonths = p.mortgageMonthsLeft;
+      const pay = Math.min(state.cash, p.mortgagePrincipal, num(document.getElementById('prepayAmount').value));
+      if (pay <= 0) { addLog('Недостаточно наличных для досрочки.', 'bad'); render(); return; }
       state.cash -= pay; p.mortgagePrincipal -= pay;
-
-      let interestAfter = 0, detail = '';
-      if (p.mortgagePrincipal <= 1) {
-        p.mortgagePrincipal = 0; p.mortgagePayment = 0; p.mortgageMonthsLeft = 0;
-        detail = 'ипотека закрыта';
-      } else if (state.prepayMode === 'term') {
-        const newMonths = remainingMonthsForPayment(p.mortgagePrincipal, p.mortgageRate, p.mortgagePayment);
-        if (Number.isFinite(newMonths)) {
-          p.mortgageMonthsLeft = newMonths;
-          interestAfter = simulateRemainingInterest(p.mortgagePrincipal, p.mortgageRate, p.mortgagePayment, p.mortgageMonthsLeft);
-          detail = `срок сокращён на ${Math.max(0, oldMonths - newMonths)} мес`;
-        } else {
-          p.mortgagePayment = annuityPayment(p.mortgagePrincipal, p.mortgageRate, Math.max(1, p.mortgageMonthsLeft));
-          interestAfter = simulateRemainingInterest(p.mortgagePrincipal, p.mortgageRate, p.mortgagePayment, p.mortgageMonthsLeft);
-          detail = `платёж ${fmt(p.mortgagePayment)}/мес`;
-        }
+      if (p.mortgagePrincipal <= 1) { p.mortgagePrincipal = 0; p.mortgagePayment = 0; p.mortgageMonthsLeft = 0; addRating(35, 'закрытие ипотеки'); }
+      else if (state.prepayMode === 'term') {
+        const nm = remainingMonthsForPayment(p.mortgagePrincipal, p.mortgageRate, p.mortgagePayment);
+        if (Number.isFinite(nm)) p.mortgageMonthsLeft = nm;
+        else p.mortgagePayment = annuityPayment(p.mortgagePrincipal, p.mortgageRate, Math.max(1, p.mortgageMonthsLeft));
+        addRating(15, 'досрочное погашение в срок');
       } else {
         p.mortgagePayment = annuityPayment(p.mortgagePrincipal, p.mortgageRate, Math.max(1, p.mortgageMonthsLeft));
-        interestAfter = simulateRemainingInterest(p.mortgagePrincipal, p.mortgageRate, p.mortgagePayment, p.mortgageMonthsLeft);
-        detail = `платёж ${fmt(p.mortgagePayment)}/мес`;
+        addRating(10, 'досрочное снижение платежа');
       }
-      const savedNow = Math.max(0, interestBefore - interestAfter);
-      p.savedInterest = (p.savedInterest || 0) + savedNow;
-      state.savedInterestTotal = (state.savedInterestTotal || 0) + savedNow;
-      addLog(`Досрочка ${fmt(pay)} по «${p.name}» (${detail}). Экономия %: ${fmt(savedNow)}.`, 'good');
-      save(); render();
-    }
-
-    function refinanceMortgage(uid) {
-      const p = state.properties.find(x => x.uid === uid);
-      if (!p || p.mortgagePrincipal <= 0) return;
-      const newRate = Number(document.getElementById(`refi-${uid}`)?.value || 0.105);
-      if (newRate >= p.mortgageRate) {
-        addLog('Ставка рефинансирования должна быть ниже текущей.', 'warn');
-        save(); render(); return;
-      }
-      const fee = p.mortgagePrincipal * 0.01;
-      if (state.cash < fee) {
-        addLog(`Нужно ${fmt(fee)} на комиссию 1%.`, 'bad');
-        save(); render(); return;
-      }
-
-      const interestBefore = simulateRemainingInterest(p.mortgagePrincipal, p.mortgageRate, p.mortgagePayment, p.mortgageMonthsLeft);
-      state.cash -= fee; p.mortgageRate = newRate;
-      p.mortgageMonthsLeft = Math.max(p.mortgageMonthsLeft, 180);
-      p.mortgagePayment = annuityPayment(p.mortgagePrincipal, newRate, p.mortgageMonthsLeft);
-      const interestAfter = simulateRemainingInterest(p.mortgagePrincipal, p.mortgageRate, p.mortgagePayment, p.mortgageMonthsLeft);
-      const savedNow = Math.max(0, interestBefore - interestAfter - fee);
-      p.savedInterest = (p.savedInterest || 0) + savedNow;
-      state.savedInterestTotal = (state.savedInterestTotal || 0) + savedNow;
-      addLog(`Рефинанс «${p.name}» под ${(newRate * 100).toFixed(1)}%. Экономия: ${fmt(savedNow)}.`, 'good');
-      save(); render();
+      addLog(`Досрочка ${fmt(pay)} по «${p.name}».`, 'good');
+      evaluateGoals(); save(); render();
     }
 
     function sellProperty(uid) {
       const idx = state.properties.findIndex(x => x.uid === uid);
       if (idx === -1) return;
       const p = state.properties[idx];
-      const fee = p.value * 0.05;
-      const saleTax = calcSaleTax(p);
-      const netProceeds = p.value - fee - saleTax - p.mortgagePrincipal;
+      if (state.collateralPropertyUid === p.uid && state.collateralPrincipal > 0) {
+        addLog(`Нельзя продать «${p.name}», пока он в залоге по кредиту.`, 'bad');
+        render(); return;
+      }
+      const saleTax = p.daysOwned >= MIN_HOLD_DAYS ? 0 : Math.max(0, p.value * 0.95 - p.purchasePrice) * SALE_GAIN_TAX_RATE;
+      const netProceeds = p.value * 0.95 - saleTax - p.mortgagePrincipal;
       state.cash += netProceeds; state.properties.splice(idx, 1);
-      addLog(`Продан «${p.name}». Налог продажи: ${fmt(saleTax)}. На руки: ${fmt(netProceeds)}.`, saleTax > 0 ? 'warn' : 'good');
+      if (state.collateralPropertyUid === p.uid) { state.collateralPropertyUid = null; state.collateralDefaultDays = 0; }
+      addLog(`Продан «${p.name}». На руки: ${fmt(netProceeds)}.`, 'info');
       save(); render();
     }
 
-    function stepMonth() {
-      state.month += 1;
-      state.inflation = Math.max(0.04, Math.min(0.13, state.inflation + (Math.random() - 0.48) * 0.004));
-      state.deposit += state.deposit * (0.09 / 12);
+    function claimPropertyRefund() {
+      if (state.propertyRefundUsed) { addLog('Имущественный вычет уже использован в этой игре.', 'warn'); render(); return; }
+      if (!state.properties.length) { addLog('Нужен хотя бы один объект недвижимости для вычета.', 'bad'); render(); return; }
+      const totalBuy = state.properties.reduce((s, p) => s + p.purchasePrice, 0);
+      const refund = Math.min(PROPERTY_REFUND_MAX, totalBuy * 0.13);
+      state.propertyRefundUsed = true; state.taxRefundTotal += refund; state.cash += refund;
+      addRating(20, 'однократный имущественный вычет');
+      addLog(`Получен имущественный вычет (1 раз за игру): +${fmt(refund)}.`, 'good');
+      save(); render();
+    }
 
-      const infM = state.inflation / 12;
-      state.salary *= (1 + infM * 0.7);
-      state.livingCost *= (1 + infM);
+    function claimInterestRefund() {
+      if (state.interestRefundUsed) { addLog('Вычет по % ипотеки уже использован в этой игре.', 'warn'); render(); return; }
+      if ((state.mortgageInterestPaidTotal || 0) <= 0) { addLog('Пока нет уплаченных % по ипотеке.', 'bad'); render(); return; }
+      const refund = Math.min(INTEREST_REFUND_MAX, state.mortgageInterestPaidTotal * 0.13);
+      state.interestRefundUsed = true; state.taxRefundTotal += refund; state.cash += refund;
+      addRating(20, 'вычет по % ипотеки');
+      addLog(`Получен вычет по % ипотеки (1 раз за игру): +${fmt(refund)}.`, 'good');
+      save(); render();
+    }
 
-      let loanPaid = 0;
+    function stepDay(silent = false) {
+      state.day += 1;
+      const infD = state.inflation / DAYS_PER_YEAR;
+      if (state.day % 30 === 0) {
+        state.inflation = Math.max(0.04, Math.min(0.13, state.inflation + (Math.random() - 0.48) * 0.003));
+        if (Math.random() < 0.25) triggerRandomEvent(false);
+      }
+      const depInterest = state.deposit * (0.09 / DAYS_PER_YEAR);
+      state.deposit += depInterest;
+      state.depositInterestYear = (state.depositInterestYear || 0) + depInterest;
+      state.salary *= (1 + infD * 0.7);
+      state.livingCost *= (1 + infD);
+
+      let dailyLoan = 0;
       if (state.loanPrincipal > 0 && state.loanMonthsLeft > 0) {
-        const interest = state.loanPrincipal * (0.18 / 12);
-        const pay = Math.min(state.loanPayment, state.loanPrincipal + interest);
+        const interest = state.loanPrincipal * (0.18 / DAYS_PER_YEAR);
+        const pay = Math.min(state.loanPayment / DAYS_PER_MONTH, state.loanPrincipal + interest);
         state.loanPrincipal = Math.max(0, state.loanPrincipal - Math.max(0, pay - interest));
-        state.loanMonthsLeft -= 1; loanPaid = pay;
-        if (state.loanPrincipal === 0) state.loanPayment = 0;
+        if (state.day % DAYS_PER_MONTH === 0) state.loanMonthsLeft = Math.max(0, state.loanMonthsLeft - 1);
+        dailyLoan = pay;
+        if (state.loanPrincipal <= 1) { state.loanPrincipal = 0; state.loanPayment = 0; state.loanMonthsLeft = 0; }
       }
 
-      let rentNetTotal = 0, hoaTotal = 0, cleanTotal = 0, mortgageTotal = 0;
+      let dailyCol = 0;
+      if (state.collateralPrincipal > 0 && state.collateralMonthsLeft > 0) {
+        const interest = state.collateralPrincipal * (COLLATERAL_RATE / DAYS_PER_YEAR);
+        const pay = Math.min(state.collateralPayment / DAYS_PER_MONTH, state.collateralPrincipal + interest);
+        state.collateralPrincipal = Math.max(0, state.collateralPrincipal - Math.max(0, pay - interest));
+        if (state.day % DAYS_PER_MONTH === 0) state.collateralMonthsLeft = Math.max(0, state.collateralMonthsLeft - 1);
+        dailyCol = pay;
+        if (state.collateralPrincipal <= 1) {
+          state.collateralPrincipal = 0; state.collateralPayment = 0; state.collateralMonthsLeft = 0;
+          state.collateralPropertyUid = null; state.collateralDefaultDays = 0;
+        }
+      }
+
+      let dailyCarPay = 0, dailyCarRun = 0;
+      for (const c of state.cars) {
+        c.value *= (1 - 0.008 / DAYS_PER_MONTH);
+        c.fuelAdd *= (1 + infD); c.maintAdd *= (1 + infD);
+        dailyCarRun += (c.fuelAdd + c.maintAdd) / DAYS_PER_MONTH;
+        if (c.loanPrincipal > 0 && c.loanMonthsLeft > 0) {
+          const interest = c.loanPrincipal * (c.loanRate / DAYS_PER_YEAR);
+          const pay = Math.min(c.loanPayment / DAYS_PER_MONTH, c.loanPrincipal + interest);
+          c.loanPrincipal = Math.max(0, c.loanPrincipal - Math.max(0, pay - interest));
+          if (state.day % DAYS_PER_MONTH === 0) c.loanMonthsLeft = Math.max(0, c.loanMonthsLeft - 1);
+          dailyCarPay += pay;
+          if (c.loanPrincipal <= 1) { c.loanPrincipal = 0; c.loanPayment = 0; c.loanMonthsLeft = 0; }
+        }
+      }
+
+      let dailyRent = 0, dailyHoa = 0, dailyClean = 0, dailyMort = 0;
       for (const p of state.properties) {
-        p.monthsOwned += 1;
-        p.value *= (1 + infM); p.rentLong *= (1 + infM); p.rentShort *= (1 + infM);
-        p.hoa *= (1 + infM); p.cleanLong *= (1 + infM); p.cleanShort *= (1 + infM); p.repairCost *= (1 + infM);
-
+        p.daysOwned += 1;
+        p.value *= (1 + infD); p.rentLong *= (1 + infD); p.rentShort *= (1 + infD);
+        p.hoa *= (1 + infD); p.cleanLong *= (1 + infD); p.cleanShort *= (1 + infD); p.repairCost *= (1 + infD);
         const econ = computePropertyMonthEconomics(p, true);
-        p.lastOccupancy = econ.occupancy; p.lastCleaning = econ.cleaning;
-        rentNetTotal += econ.rentNet; hoaTotal += p.hoa; cleanTotal += econ.cleaning;
-
+        dailyRent += econ.rentNet / DAYS_PER_MONTH;
+        dailyHoa += p.hoa / DAYS_PER_MONTH;
+        dailyClean += econ.cleaning / DAYS_PER_MONTH;
         if (p.mortgagePrincipal > 0 && p.mortgageMonthsLeft > 0) {
-          const mInt = p.mortgagePrincipal * (p.mortgageRate / 12);
-          const mPay = Math.min(p.mortgagePayment, p.mortgagePrincipal + mInt);
+          const mInt = p.mortgagePrincipal * (p.mortgageRate / DAYS_PER_YEAR);
+          const mPay = Math.min(p.mortgagePayment / DAYS_PER_MONTH, p.mortgagePrincipal + mInt);
           p.mortgagePrincipal = Math.max(0, p.mortgagePrincipal - Math.max(0, mPay - mInt));
-          p.mortgageMonthsLeft -= 1; mortgageTotal += mPay;
-          state.mortgageInterestPaidYear += mInt;
-          if (p.mortgagePrincipal === 0) p.mortgagePayment = 0;
+          if (state.day % DAYS_PER_MONTH === 0) p.mortgageMonthsLeft = Math.max(0, p.mortgageMonthsLeft - 1);
+          dailyMort += mPay;
+          state.mortgageInterestPaidTotal = (state.mortgageInterestPaidTotal || 0) + mInt;
+          if (p.mortgagePrincipal <= 1) { p.mortgagePrincipal = 0; p.mortgagePayment = 0; p.mortgageMonthsLeft = 0; }
         }
-        if (p.monthsOwned % p.repairCycle === 0) {
-          applyCashOrDepositDebit(p.repairCost, `Капремонт «${p.name}»`, 'warn');
-          addLog(`Капремонт «${p.name}»: −${fmt(p.repairCost)}.`, 'warn');
-        }
+        if (p.daysOwned % p.repairCycleDays === 0) applyCashOrDepositDebit(p.repairCost, `Капремонт «${p.name}»`, 'warn');
       }
 
-      state.cash += state.salary + rentNetTotal - state.livingCost - hoaTotal - cleanTotal - mortgageTotal - loanPaid;
+      const dailyNetSalary = (state.salary * (1 - (state.pitRate || 0.13))) / DAYS_PER_MONTH;
+      state.cash += dailyNetSalary + dailyRent - (state.livingCost / DAYS_PER_MONTH) - dailyHoa - dailyClean - dailyMort - dailyLoan - dailyCol - dailyCarPay - dailyCarRun;
       if (state.cash < 0 && state.deposit > 0) {
         const pull = Math.min(state.deposit, -state.cash);
         state.deposit -= pull; state.cash += pull;
-        addLog(`Снято ${fmt(pull)} со вклада на покрытие расходов.`, 'warn');
       }
 
-      if ((state.month - 1) % 12 === 0 && state.month > 1) {
-        const remainingCap = Math.max(0, MORTGAGE_REFUND_BASE_CAP - (state.mortgageInterestBaseUsed || 0));
-        const eligibleInterest = Math.min(state.mortgageInterestPaidYear || 0, remainingCap);
-        const refund = eligibleInterest * MORTGAGE_REFUND_RATE;
-        if (refund > 0) {
-          state.mortgageInterestBaseUsed = (state.mortgageInterestBaseUsed || 0) + eligibleInterest;
-          state.taxRefundTotal = (state.taxRefundTotal || 0) + refund;
-          state.cash += refund;
-          addLog(`Возврат НДФЛ за % по ипотеке: +${fmt(refund)}.`, 'good');
+      if (state.collateralPrincipal > 0 && state.collateralPropertyUid) {
+        if (state.cash < -150000) {
+          state.collateralDefaultDays = (state.collateralDefaultDays || 0) + 1;
+          if (state.collateralDefaultDays >= 30) {
+            const idx = state.properties.findIndex(x => x.uid === state.collateralPropertyUid);
+            if (idx !== -1) {
+              const seized = state.properties[idx];
+              const remainder = Math.max(0, seized.value * 0.85 - seized.mortgagePrincipal - state.collateralPrincipal);
+              state.properties.splice(idx, 1);
+              state.cash += remainder;
+              addLog(`РИСК ЗАЛОГА: банк изъял «${seized.name}» за просрочку! Остаток: ${fmt(remainder)}.`, 'bad');
+            }
+            state.collateralPrincipal = 0; state.collateralPayment = 0; state.collateralMonthsLeft = 0;
+            state.collateralPropertyUid = null; state.collateralDefaultDays = 0;
+            addRating(-40, 'изъятие залога');
+          }
+        } else {
+          state.collateralDefaultDays = Math.max(0, (state.collateralDefaultDays || 0) - 1);
         }
-        state.mortgageInterestPaidYear = 0;
+      }
+
+      if (state.day % DAYS_PER_MONTH === 0) {
+        const snap = computeSnapshotMonthly();
+        if (snap.netFlow > 0) addRating(6, 'положительный денежный поток');
+        if (!state.reachedBreakEven && state.properties.length > 0 && snap.rentNet >= snap.hoa + snap.clean + snap.mortgage) {
+          state.reachedBreakEven = true;
+          addLog('Арендный портфель вышел на самоокупаемость!', 'good');
+        }
+        evaluateGoals();
+        state.history.push({ d: state.day, net: netWorthValue(), flow: snap.netFlow });
+        state.history = state.history.slice(-120);
+      }
+
+      if (state.day % DAYS_PER_YEAR === 0) {
         const propTax = state.properties.reduce((s, p) => s + p.value, 0) * PROPERTY_TAX_RATE;
-        if (propTax > 0) {
-          applyCashOrDepositDebit(propTax, 'Налог на имущество', 'warn');
-          addLog(`Налог на имущество: −${fmt(propTax)}.`, 'warn');
+        if (propTax > 0) applyCashOrDepositDebit(propTax, 'Налог на имущество', 'warn');
+        const taxableDep = Math.max(0, (state.depositInterestYear || 0) - DEPOSIT_TAX_FREE_INTEREST);
+        if (taxableDep > 0) {
+          const depTax = taxableDep * 0.13;
+          applyCashOrDepositDebit(depTax, 'Налог на проценты по вкладу', 'warn');
         }
+        state.depositInterestYear = 0;
       }
 
-      const propExpenses = hoaTotal + cleanTotal + mortgageTotal + loanPaid;
-      if (!state.reachedBreakEven && state.properties.length > 0 && rentNetTotal >= propExpenses) {
-        state.reachedBreakEven = true;
-        addLog('Выход на самоокупаемость!', 'good');
-      }
-
-      const netWorth = state.cash + state.deposit - state.loanPrincipal +
-        state.properties.reduce((s, p) => s + p.value - p.mortgagePrincipal, 0);
-      state.history.push({ m: state.month, net: netWorth, rent: rentNetTotal });
-      state.history = state.history.slice(-84);
-      save(); render();
+      if (!silent) { save(); render(); }
     }
 
     function render() {
-      const year = Math.ceil(state.month / 12);
-      const mInYear = ((state.month - 1) % 12) + 1;
-      document.getElementById('dateLabel').textContent = `Год ${year}, Месяц ${mInYear} · Инфляция: ${(state.inflation * 100).toFixed(1)}%`;
+      const year = Math.floor((state.day - 1) / DAYS_PER_YEAR) + 1;
+      const month = Math.floor(((state.day - 1) % DAYS_PER_YEAR) / DAYS_PER_MONTH) + 1;
+      const dayInMonth = ((state.day - 1) % DAYS_PER_MONTH) + 1;
+      const city = cityInfo();
+      const lvl = getLevelFromRating(state.rating || 0);
+      document.getElementById('dateLabel').textContent = `Год ${year}, Мес ${month}, День ${dayInMonth} · ${city.label} · ${state.profile.name}`;
 
-      let rentNetTotal = 0, rentTaxTotal = 0, hoaTotal = 0, cleanTotal = 0;
-      for (const p of state.properties) {
-        const econ = computePropertyMonthEconomics(p, false);
-        rentNetTotal += econ.rentNet; rentTaxTotal += econ.rentTax;
-        hoaTotal += p.hoa; cleanTotal += econ.cleaning;
-      }
-      const mortTotal = state.properties.reduce((s, p) => s + (p.mortgagePrincipal > 0 ? p.mortgagePayment : 0), 0);
-      const loanPay = state.loanPrincipal > 0 ? state.loanPayment : 0;
-      const expTotal = hoaTotal + cleanTotal + mortTotal + loanPay;
-      const flow = state.salary + rentNetTotal - state.livingCost - expTotal;
-      const propValue = state.properties.reduce((s, p) => s + p.value, 0);
-      const mortDebt = state.properties.reduce((s, p) => s + p.mortgagePrincipal, 0);
-      const netWorth = state.cash + state.deposit + propValue - mortDebt - state.loanPrincipal;
+      const lastLog = state.logs[0];
+      const banner = document.getElementById('eventBanner');
+      banner.className = `banner ${lastLog?.t || ''}`;
+      banner.textContent = `Последнее событие: ${lastLog?.text || 'нет записей'}`;
+
+      const snap = computeSnapshotMonthly();
+      const div = state.incomeView === 'day' ? DAYS_PER_MONTH : 1;
+      const suffix = state.incomeView === 'day' ? '/сут' : '/мес';
+      const debtService = snap.mortgage + snap.carLoan + snap.loanPay + snap.colPay;
+      const dti = snap.netSalary > 0 ? (debtService / snap.netSalary) * 100 : 0;
+      const netWorth = netWorthValue();
 
       document.getElementById('cashKpi').textContent = fmt(state.cash);
       document.getElementById('depositKpi').textContent = fmt(state.deposit);
       document.getElementById('netWorthKpi').textContent = fmt(netWorth);
-      document.getElementById('rentKpi').textContent = fmt(rentNetTotal);
-      document.getElementById('expenseKpi').textContent = fmt(expTotal);
-      document.getElementById('savedInterestKpi').textContent = fmt(state.savedInterestTotal || 0);
-      document.getElementById('taxRefundKpi').textContent = fmt(state.taxRefundTotal || 0);
-      const flowEl = document.getElementById('flowKpi');
-      flowEl.textContent = (flow >= 0 ? '+' : '') + fmt(flow);
-      flowEl.className = flow >= 0 ? 'good-txt' : 'bad-txt';
+      const flowDayEl = document.getElementById('flowDayKpi');
+      const flowDay = snap.netFlow / DAYS_PER_MONTH;
+      flowDayEl.textContent = (flowDay >= 0 ? '+' : '') + fmt(flowDay);
+      flowDayEl.className = flowDay >= 0 ? 'good-txt' : 'bad-txt';
+      document.getElementById('playerLevelKpi').textContent = `Ур. ${lvl.level} · ${lvl.title}`;
+      document.getElementById('ratingKpi').textContent = `${Math.round(state.rating || 0)} / ${lvl.nextAt}`;
+      document.getElementById('dtiKpi').textContent = `${dti.toFixed(0)}%`;
+      document.getElementById('dtiKpi').className = dti > 50 ? 'bad-txt' : dti > 35 ? 'warn-txt' : 'good-txt';
 
-      const cov = expTotal > 0 ? Math.min(100, (rentNetTotal / expTotal) * 100) : (rentNetTotal > 0 ? 100 : 0);
+      const bothUsed = state.propertyRefundUsed && state.interestRefundUsed;
+      const refKpi = document.getElementById('taxRefundKpi');
+      refKpi.textContent = bothUsed ? `Исп. (${fmt(state.taxRefundTotal)})` : `Доступны (${fmt(state.taxRefundTotal)})`;
+      refKpi.className = bothUsed ? 'warn-txt' : 'good-txt';
+
+      const propExp = snap.hoa + snap.clean + snap.mortgage;
+      const cov = propExp > 0 ? Math.min(100, (snap.rentNet / propExp) * 100) : (snap.rentNet > 0 ? 100 : 0);
       document.getElementById('coverageBar').style.width = cov.toFixed(1) + '%';
-      document.getElementById('coverageText').textContent = `Покрытие расходов: ${cov.toFixed(0)}%`;
-      document.getElementById('taxSummaryText').textContent = `Налог аренды (${(state.rentTaxRate * 100).toFixed(0)}%): −${fmt(rentTaxTotal)}/мес`;
-      document.getElementById('cleaningSummaryText').textContent = `Клининг: −${fmt(cleanTotal)}/мес`;
-      document.getElementById('propertyTaxText').textContent = `Имущество: ~${fmt(propValue * PROPERTY_TAX_RATE)}/год`;
-      document.getElementById('refundBaseText').textContent = `Вычет %: ${fmt(state.mortgageInterestBaseUsed || 0)} / 3 000 000 ₽`;
-      document.getElementById('salaryText').textContent = `Зарплата ${fmt(state.salary)} · Быт −${fmt(state.livingCost)}`;
+      document.getElementById('coverageText').textContent = `Покрытие арендой: ${cov.toFixed(0)}%`;
+      document.getElementById('levelProgressText').textContent = `Уровень ${lvl.level} (${lvl.title}) · Рейтинг ${Math.round(state.rating || 0)}`;
+      const evOv = evaluatePrograms('newbuild');
+      document.getElementById('eligibleProgramsText').textContent = `Льготы: ${evOv.eligible.length ? evOv.eligible.map(x => `${x.name} ${x.rate * 100}%`).join(', ') : 'недоступны'}`;
 
       const badge = document.getElementById('selfSustainedBadge');
-      const ok = state.properties.length > 0 && rentNetTotal >= expTotal;
+      const ok = state.properties.length > 0 && snap.rentNet >= propExp;
       badge.textContent = ok ? 'Самоокупаемость' : 'В процессе';
       badge.className = ok ? 'good-txt' : 'warn-txt';
 
+      const doneCount = GOALS.filter(g => state.completedGoals.includes(g.id)).length;
+      document.getElementById('goalsCounter').textContent = `${doneCount} / ${GOALS.length}`;
+      document.getElementById('goalsGrid').innerHTML = GOALS.map(g => {
+        const done = state.completedGoals.includes(g.id);
+        return `<div class="goal-item ${done ? 'done' : ''}"><span>${g.title}</span><span class="pill ${done ? 'ok' : 'no'}">${done ? 'Выполнено' : `+${g.bonus} р.`}</span></div>`;
+      }).join('');
+
+      document.getElementById('modeDayBtn').classList.toggle('active', state.incomeView === 'day');
+      document.getElementById('modeMonthBtn').classList.toggle('active', state.incomeView === 'month');
+      document.getElementById('incomeTable').innerHTML = `
+        <div class="income-row"><span>Зарплата (после НДФЛ ${((state.pitRate || 0.13) * 100).toFixed(0)}%)</span><strong class="good-txt">+${fmt(snap.netSalary / div)}${suffix}</strong></div>
+        <div class="income-row"><span>Аренда чистыми</span><strong class="good-txt">+${fmt(snap.rentNet / div)}${suffix}</strong></div>
+        <div class="income-row"><span>Проценты по вкладу (9%)</span><strong class="good-txt">+${fmt(snap.depositIncome / div)}${suffix}</strong></div>
+        <div class="income-row"><span>Быт (еда, авто, интернет, отдых)</span><strong class="bad-txt">−${fmt(state.livingCost / div)}${suffix}</strong></div>
+        <div class="income-row"><span>ЖКХ и клининг</span><strong class="bad-txt">−${fmt((snap.hoa + snap.clean) / div)}${suffix}</strong></div>
+        <div class="income-row"><span>Ипотека</span><strong class="bad-txt">−${fmt(snap.mortgage / div)}${suffix}</strong></div>
+        <div class="income-row"><span>Кредит под залог (15.5%)</span><strong class="bad-txt">−${fmt(snap.colPay / div)}${suffix}</strong></div>
+        <div class="income-row"><span>Автокредиты и содержание</span><strong class="bad-txt">−${fmt((snap.carLoan + snap.carRun) / div)}${suffix}</strong></div>
+        <div class="income-row"><span>Потребительский кредит</span><strong class="bad-txt">−${fmt(snap.loanPay / div)}${suffix}</strong></div>
+        <div class="income-row total"><span>Чистый поток</span><strong class="${snap.netFlow >= 0 ? 'good-txt' : 'bad-txt'}">${snap.netFlow >= 0 ? '+' : ''}${fmt(snap.netFlow / div)}${suffix}</strong></div>
+      `;
+
+      document.getElementById('bankSelect').value = state.selectedBank;
       document.getElementById('rentTaxSelect').value = String(state.rentTaxRate);
       document.getElementById('prepayModeSelect').value = state.prepayMode;
 
       const pf = priceFactor();
-      document.getElementById('catalog').innerHTML = TEMPLATES.map(tpl => {
+      document.getElementById('catalog').innerHTML = REAL_ESTATE_TEMPLATES.map(tpl => {
         const price = Math.round(tpl.price * pf);
-        const down = Math.round(price * 0.25);
+        const ev = evaluatePrograms(tpl.kind);
+        const best = ev.best;
+        const down = Math.round(price * best.down);
+        const hasPromo = ev.eligible.length > 0;
         return `
           <div class="card">
-            <div class="card-head"><strong>${tpl.name}</strong><strong>${fmt(price)}</strong></div>
-            <div class="meta">
-              <span>Долгосрок: ~${fmt(tpl.rentLong * pf)}/мес (клининг ~${fmt(tpl.cleanLong * pf)})</span>
-              <span>Посуточно: ~${fmt(tpl.rentShort * pf)}/мес (клининг ~${fmt(tpl.cleanShort * pf)})</span>
-              <span>ЖКХ: ${fmt(tpl.hoa * pf)}/мес</span>
-            </div>
+            <div class="card-head"><strong>${tpl.title}</strong><span class="pill ${hasPromo ? 'ok' : 'no'}">${hasPromo ? `${best.name} ${(best.rate * 100).toFixed(1)}%` : 'Базовая'}</span></div>
+            <div class="meta"><span>Цена (${city.label}): <strong>${fmt(price)}</strong> · Взнос от ${fmt(down)}</span></div>
             <div class="card-actions two">
-              <button class="primary" onclick="buyProperty('${tpl.id}', true)">Ипотека (взнос ${fmt(down)})</button>
-              <button onclick="buyProperty('${tpl.id}', false)">За наличные</button>
+              <button class="primary" ${!hasPromo ? 'disabled' : ''} onclick="buyProperty('${tpl.id}', true)">${hasPromo ? `Льготная (${best.rate * 100}%)` : 'Недоступна'}</button>
+              <button onclick="buyProperty('${tpl.id}', false)">Базовая (${(ev.market.rate * 100).toFixed(1)}%)</button>
             </div>
           </div>
         `;
       }).join('');
 
-      document.getElementById('portfolio').innerHTML = state.properties.length ? state.properties.map(p => {
-        const econ = computePropertyMonthEconomics(p, false);
-        const untilRepair = p.repairCycle - (p.monthsOwned % p.repairCycle);
-        const monthsLeftTaxFree = Math.max(0, MIN_HOLD_MONTHS - p.monthsOwned);
-        const saleTax = calcSaleTax(p);
-        const netSale = p.value * 0.95 - saleTax - p.mortgagePrincipal;
-        const hasMort = p.mortgagePrincipal > 0;
+      const cPf = Math.pow(1 + state.inflation / DAYS_PER_YEAR, state.day - 1);
+      document.getElementById('autoCatalog').innerHTML = CAR_TEMPLATES.map(car => {
+        const price = Math.round(car.price * cPf);
+        const ev = evaluateAutoProgram(car);
         return `
           <div class="card">
-            <div class="card-head"><strong>${p.name}</strong><strong>${fmt(p.value)}</strong></div>
-            <div class="meta">
-              <span>Загрузка: ${(econ.occupancy * 100).toFixed(0)}% · Аренда чистыми: +${fmt(econ.rentNet)}/мес</span>
-              <span>Клининг: −${fmt(econ.cleaning)}/мес · ЖКХ: −${fmt(p.hoa)}/мес</span>
-              <span>Ипотека: ${hasMort ? `${(p.mortgageRate * 100).toFixed(1)}%, −${fmt(p.mortgagePayment)}/мес, ${p.mortgageMonthsLeft} мес (долг ${fmt(p.mortgagePrincipal)})` : 'выплачена'}</span>
-              <span>До ремонта: ${untilRepair} мес · Налог продажи: ${monthsLeftTaxFree > 0 ? `${fmt(saleTax)} (${monthsLeftTaxFree} мес)` : '0 ₽'}</span>
+            <div class="card-head"><strong>${car.name}</strong><span class="pill ${ev.promoOk ? 'ok' : 'no'}">${ev.promoOk ? 'Льготный 9.9%' : 'Рыночный'}</span></div>
+            <div class="meta"><span>Цена: <strong>${fmt(price)}</strong> · Взнос от ${fmt(price * ev.down)}</span></div>
+            <div class="card-actions two">
+              <button class="primary" ${!ev.promoOk ? 'disabled' : ''} onclick="buyCar('${car.id}', true)">Льготный 9.9%</button>
+              <button onclick="buyCar('${car.id}', false)">Базовый</button>
             </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('garage').innerHTML = state.cars.length ? state.cars.map(c => `
+        <div class="card">
+          <div class="card-head"><strong>${c.name}</strong><strong>${fmt(c.value)}</strong></div>
+          <div class="meta"><span>${c.program} ${(c.loanRate * 100).toFixed(1)}% · Платёж ${fmt(c.loanPayment)}/мес</span></div>
+          <button class="danger" onclick="sellCar('${c.uid}')">Продать авто</button>
+        </div>
+      `).join('') : '<p class="meta">Автомобилей пока нет.</p>';
+
+      document.getElementById('portfolio').innerHTML = state.properties.length ? state.properties.map(p => {
+        const econ = computePropertyMonthEconomics(p, false);
+        const isCollateral = state.collateralPropertyUid === p.uid && state.collateralPrincipal > 0;
+        const netSale = p.value * 0.95 - (p.daysOwned >= MIN_HOLD_DAYS ? 0 : Math.max(0, p.value * 0.95 - p.purchasePrice) * SALE_GAIN_TAX_RATE) - p.mortgagePrincipal;
+        const refiBlock = p.mortgagePrincipal > 0 ? `
+          <div class="form-grid cols-2">
+            <select id="refi-${p.uid}">
+              <option value="0.12">Рефинансировать в 12%</option>
+              <option value="0.14" selected>Рефинансировать в 14%</option>
+              <option value="0.16">Рефинансировать в 16%</option>
+            </select>
+            <button onclick="refinanceMortgage('${p.uid}')">Рефинансировать (ком. 1%)</button>
+          </div>` : '';
+        return `
+          <div class="card">
+            <div class="card-head"><strong>${p.name} · ${p.bank}</strong>${isCollateral ? '<span class="pill bad">В залоге</span>' : `<strong>${fmt(p.value)}</strong>`}</div>
+            <div class="meta"><span>${p.programName} (${(p.mortgageRate * 100).toFixed(1)}%) · Остаток долга: ${fmt(p.mortgagePrincipal)} · Аренда: +${fmt(econ.rentNet / DAYS_PER_MONTH)}/сут</span></div>
             <select onchange="setRentalMode('${p.uid}', this.value)">
               <option value="long" ${p.rentalMode === 'long' ? 'selected' : ''}>Режим: длительный срок</option>
               <option value="short" ${p.rentalMode === 'short' ? 'selected' : ''}>Режим: посуточно</option>
             </select>
-            ${hasMort ? `
-              <div class="card-actions two">
-                <button class="good" onclick="prepayMortgage('${p.uid}')">Досрочно (${state.prepayMode === 'term' ? 'срок' : 'платёж'})</button>
-                <select id="refi-${p.uid}">
-                  <option value="0.115">Рефинанс 11.5%</option>
-                  <option value="0.105" selected>Рефинанс 10.5%</option>
-                  <option value="0.09">Рефинанс 9.0%</option>
-                </select>
-              </div>
-              <button class="warn" onclick="refinanceMortgage('${p.uid}')">Применить рефинансирование</button>
-            ` : ''}
-            <button class="danger" onclick="sellProperty('${p.uid}')">Продать (~${fmt(netSale)})</button>
+            ${refiBlock}
+            <div class="card-actions two">
+              <button class="good" onclick="prepayMortgage('${p.uid}')">Досрочно (${state.prepayMode === 'term' ? 'срок' : 'платёж'})</button>
+              <button class="danger" onclick="sellProperty('${p.uid}')">Продать (~${fmt(netSale)})</button>
+            </div>
           </div>
         `;
-      }).join('') : '<p class="meta">Пока нет объектов. Откройте вкладку «Каталог».</p>';
+      }).join('') : '<p class="meta">Объектов недвижимости пока нет.</p>';
+
+      const colSel = document.getElementById('collateralSelect');
+      colSel.innerHTML = state.properties.length
+        ? state.properties.map(p => `<option value="${p.uid}">${p.name} (лимит ~${fmt(Math.max(0, p.value - p.mortgagePrincipal) * 0.6)})</option>`).join('')
+        : '<option value="">Нет недвижимости</option>';
+
+      document.getElementById('collateralBox').innerHTML = state.collateralPrincipal > 0
+        ? `<span class="warn-txt">Залоговый долг: <strong>${fmt(state.collateralPrincipal)}</strong> · Платёж ${fmt(state.collateralPayment)}/мес (${state.collateralMonthsLeft} мес) · Дней риска: ${state.collateralDefaultDays || 0}/30</span>`
+        : '<span>Залоговых кредитов нет.</span>';
+
+      document.getElementById('claimPropRefundBtn').disabled = state.propertyRefundUsed || !state.properties.length;
+      document.getElementById('claimIntRefundBtn').disabled = state.interestRefundUsed || (state.mortgageInterestPaidTotal || 0) <= 0;
+      document.getElementById('refundStatusPill').textContent = bothUsed ? 'Все вычеты использованы' : 'Есть доступный вычет';
+      document.getElementById('refundStatusPill').className = `pill ${bothUsed ? 'no' : 'ok'}`;
+      document.getElementById('refundDetailsBox').innerHTML = `
+        <span>Имущественный (до 260 000 ₽): <strong>${state.propertyRefundUsed ? 'Использован' : 'Доступен'}</strong></span>
+        <span>По % ипотеки (до 390 000 ₽): <strong>${state.interestRefundUsed ? 'Использован' : `Доступен (уплачено %: ${fmt(state.mortgageInterestPaidTotal || 0)})`}</strong></span>
+      `;
 
       document.getElementById('debtsBox').innerHTML = state.loanPrincipal > 0
         ? `<span>Кредит: <strong>${fmt(state.loanPrincipal)}</strong> · Платёж ${fmt(state.loanPayment)}/мес (${state.loanMonthsLeft} мес)</span>`
         : '<span>Потребительских кредитов нет</span>';
 
-      const logHtml = state.logs.map(l => `<div class="${l.t}">${l.text}</div>`).join('');
-      document.getElementById('log').innerHTML = logHtml;
+      document.getElementById('log').innerHTML = state.logs.map(l => `<div class="${l.t}">${l.text}</div>`).join('');
       document.getElementById('overviewLog').innerHTML = state.logs.slice(0, 6).map(l => `<div class="${l.t}">${l.text}</div>`).join('');
       drawChart();
     }
 
     function drawChart() {
       const c = document.getElementById('chart');
-      if (!c) return;
       const dpr = window.devicePixelRatio || 1;
       const rect = c.getBoundingClientRect();
-      const w = Math.max(300, Math.round(rect.width || 800));
-      const h = 200;
-      if (c.width !== w * dpr || c.height !== h * dpr) {
-        c.width = w * dpr;
-        c.height = h * dpr;
-      }
+      const w = Math.max(280, Math.round(rect.width || 600));
+      const h = Math.max(160, Math.round(rect.height || 210));
+      if (c.width !== w * dpr || c.height !== h * dpr) { c.width = w * dpr; c.height = h * dpr; }
       const ctx = c.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-
       const pts = state.history;
       if (pts.length < 2) return;
       const maxNet = Math.max(...pts.map(p => p.net), 1);
       const minNet = Math.min(...pts.map(p => p.net), 0);
       const span = Math.max(1, maxNet - minNet);
-
-      if (minNet < 0 && maxNet > 0) {
-        const zeroY = h - 20 - ((0 - minNet) / span) * (h - 40);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(16, zeroY);
-        ctx.lineTo(w - 16, zeroY);
-        ctx.stroke();
-      }
-
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.beginPath();
       pts.forEach((p, i) => {
-        const x = (i / (pts.length - 1)) * (w - 32) + 16;
-        const y = h - 20 - ((p.net - minNet) / span) * (h - 40);
+        const x = (i / (pts.length - 1)) * (w - 28) + 14;
+        const y = h - 18 - ((p.net - minNet) / span) * (h - 36);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      const flows = pts.map(p => Number(p.flow) || 0);
+      const maxF = Math.max(...flows, 1);
+      const minF = Math.min(...flows, -1);
+      const fSpan = Math.max(1, maxF - minF);
+      ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.6; ctx.beginPath();
+      pts.forEach((p, i) => {
+        const x = (i / (pts.length - 1)) * (w - 28) + 14;
+        const y = h - 18 - (((Number(p.flow) || 0) - minF) / fSpan) * (h - 36);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
     }
 
-    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+      if (btn.dataset.tab === 'profile') syncProfileInputs();
+      switchTab(btn.dataset.tab);
+    }));
+    document.getElementById('modeDayBtn').onclick = () => { state.incomeView = 'day'; save(); render(); };
+    document.getElementById('modeMonthBtn').onclick = () => { state.incomeView = 'month'; save(); render(); };
+    ['playerNameInput', 'ageInput', 'citySelect', 'childrenSelect', 'sectorSelect', 'salaryInput', 'pitRateSelect', 'fuelInput', 'carInput', 'foodInput', 'internetInput', 'leisureInput'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateProfileSummary);
+      document.getElementById(id).addEventListener('change', updateProfileSummary);
+    });
+    document.getElementById('saveProfileBtn').onclick = saveProfile;
+    document.getElementById('presetCityBtn').onclick = () => {
+      const city = CITIES[document.getElementById('citySelect').value] || CITIES.moscow;
+      document.getElementById('salaryInput').value = city.salary;
+      document.getElementById('fuelInput').value = city.fuel;
+      document.getElementById('carInput').value = city.car;
+      document.getElementById('foodInput').value = city.food;
+      document.getElementById('internetInput').value = city.internet;
+      document.getElementById('leisureInput').value = city.leisure;
+      updateProfileSummary();
+    };
+    document.getElementById('bankSelect').onchange = (e) => { state.selectedBank = e.target.value; save(); render(); };
     document.getElementById('rentTaxSelect').onchange = (e) => { state.rentTaxRate = Number(e.target.value); save(); render(); };
     document.getElementById('prepayModeSelect').onchange = (e) => { state.prepayMode = e.target.value === 'term' ? 'term' : 'payment'; save(); render(); };
-    document.getElementById('nextMonthBtn').onclick = stepMonth;
-    document.getElementById('nextYearBtn').onclick = () => { for (let i = 0; i < 12; i++) stepMonth(); };
-    document.getElementById('resetBtn').onclick = () => { state = freshState(); save(); render(); switchTab('overview'); };
+    document.getElementById('nextDayBtn').onclick = () => stepDay(false);
+    document.getElementById('nextMonthBtn').onclick = () => { for (let i = 0; i < DAYS_PER_MONTH; i++) stepDay(true); save(); render(); };
+    document.getElementById('nextYearBtn').onclick = () => { for (let i = 0; i < DAYS_PER_YEAR; i++) stepDay(true); save(); render(); };
+    document.getElementById('eventBtn').onclick = () => triggerRandomEvent(true);
+
+    document.getElementById('exportSaveBtn').onclick = () => {
+      const box = document.getElementById('saveJsonBox');
+      box.value = JSON.stringify(state);
+      navigator.clipboard?.writeText(box.value).catch(() => {});
+      addLog('Сохранение экспортировано в JSON.', 'info');
+      render();
+    };
+    document.getElementById('importSaveBtn').onclick = () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('saveJsonBox').value);
+        state = { ...freshState(), ...parsed };
+        save(); syncProfileInputs(); render();
+        addLog('Сохранение импортировано.', 'good');
+        render();
+      } catch {
+        addLog('Ошибка импорта: некорректный JSON.', 'bad');
+        render();
+      }
+    };
+
+    const resetBtn = document.getElementById('resetBtn');
+    resetBtn.onclick = () => {
+      if (!resetArmed) {
+        resetArmed = true; resetBtn.textContent = 'Точно?'; resetBtn.classList.add('danger');
+        setTimeout(() => { resetArmed = false; resetBtn.textContent = 'Сброс'; resetBtn.classList.remove('danger'); }, 3000);
+        return;
+      }
+      resetArmed = false; resetBtn.textContent = 'Сброс'; resetBtn.classList.remove('danger');
+      state = freshState(); save(); syncProfileInputs(); render(); switchTab('profile');
+    };
+
+    document.getElementById('claimPropRefundBtn').onclick = claimPropertyRefund;
+    document.getElementById('claimIntRefundBtn').onclick = claimInterestRefund;
+
+    document.getElementById('takeCollateralLoanBtn').onclick = () => {
+      if (state.collateralPrincipal > 0) { addLog('Сначала погасите текущий залоговый кредит.', 'warn'); render(); return; }
+      const uid = document.getElementById('collateralSelect').value;
+      const p = state.properties.find(x => x.uid === uid);
+      if (!p) { addLog('Нет объекта для залога.', 'bad'); render(); return; }
+      const maxLoan = Math.max(0, p.value - p.mortgagePrincipal) * 0.6;
+      const amt = Math.min(maxLoan, num(document.getElementById('collateralAmount').value));
+      if (amt <= 0) { addLog('Недостаточно свободного капитала в объекте.', 'bad'); render(); return; }
+      state.collateralPrincipal = amt; state.collateralMonthsLeft = COLLATERAL_MONTHS;
+      state.collateralPayment = annuityPayment(amt, COLLATERAL_RATE, COLLATERAL_MONTHS);
+      state.collateralPropertyUid = p.uid; state.collateralDefaultDays = 0; state.cash += amt;
+      addLog(`Взят кредит под залог «${p.name}»: ${fmt(amt)} под 15.5%.`, 'warn');
+      save(); render();
+    };
+
+    document.getElementById('payCollateralLoanBtn').onclick = () => {
+      if (state.collateralPrincipal <= 0) return;
+      const amt = Math.min(state.cash, state.collateralPrincipal, num(document.getElementById('collateralAmount').value) || state.collateralPrincipal);
+      if (amt <= 0) { addLog('Нет наличных для погашения залогового кредита.', 'bad'); render(); return; }
+      state.cash -= amt; state.collateralPrincipal -= amt;
+      if (state.collateralPrincipal <= 1) {
+        state.collateralPrincipal = 0; state.collateralPayment = 0; state.collateralMonthsLeft = 0;
+        state.collateralPropertyUid = null; state.collateralDefaultDays = 0;
+        addRating(20, 'погашение залогового кредита');
+      } else {
+        state.collateralPayment = annuityPayment(state.collateralPrincipal, COLLATERAL_RATE, Math.max(1, state.collateralMonthsLeft));
+      }
+      addLog(`Погашено по залоговому кредиту: ${fmt(amt)}.`, 'good');
+      save(); render();
+    };
 
     document.getElementById('toDepositBtn').onclick = () => {
-      const amt = readPositiveNumber('txAmount');
-      if (amt <= 0 || state.cash < amt) { addLog('Недостаточно наличных.', 'bad'); save(); render(); return; }
-      state.cash -= amt; state.deposit += amt; addLog(`На вклад: ${fmt(amt)}.`, 'good'); save(); render();
+      const amt = num(document.getElementById('txAmount').value);
+      if (amt <= 0 || state.cash < amt) { addLog('Недостаточно наличных.', 'bad'); render(); return; }
+      state.cash -= amt; state.deposit += amt; addRating(5, 'пополнение вклада'); addLog(`На вклад: ${fmt(amt)}.`, 'good'); evaluateGoals(); save(); render();
     };
     document.getElementById('fromDepositBtn').onclick = () => {
-      const amt = readPositiveNumber('txAmount');
-      if (amt <= 0 || state.deposit < amt) { addLog('Недостаточно средств на вкладе.', 'bad'); save(); render(); return; }
+      const amt = num(document.getElementById('txAmount').value);
+      if (amt <= 0 || state.deposit < amt) { addLog('Недостаточно средств на вкладе.', 'bad'); render(); return; }
       state.deposit -= amt; state.cash += amt; addLog(`Со вклада: ${fmt(amt)}.`, 'info'); save(); render();
     };
     document.getElementById('takeLoanBtn').onclick = () => {
-      const amt = readPositiveNumber('txAmount');
+      const amt = num(document.getElementById('txAmount').value);
       if (amt <= 0) return;
       state.loanPrincipal += amt; state.loanMonthsLeft = Math.max(state.loanMonthsLeft, 36);
       state.loanPayment = annuityPayment(state.loanPrincipal, 0.18, state.loanMonthsLeft);
@@ -784,15 +1357,18 @@
     };
     document.getElementById('payLoanBtn').onclick = () => {
       if (state.loanPrincipal <= 0) return;
-      const amt = Math.min(state.cash, state.loanPrincipal, readPositiveNumber('txAmount') || state.loanPrincipal);
-      if (amt <= 0) { addLog('Нет наличных для гашения кредита.', 'bad'); save(); render(); return; }
+      const amt = Math.min(state.cash, state.loanPrincipal, num(document.getElementById('txAmount').value) || state.loanPrincipal);
+      if (amt <= 0) { addLog('Нет наличных.', 'bad'); render(); return; }
       state.cash -= amt; state.loanPrincipal -= amt;
       state.loanPayment = state.loanPrincipal > 0 ? annuityPayment(state.loanPrincipal, 0.18, Math.max(1, state.loanMonthsLeft)) : 0;
+      addRating(10, 'погашение кредита');
       addLog(`Погашено кредита: ${fmt(amt)}.`, 'good'); save(); render();
     };
 
-    window.addEventListener('resize', drawChart);
+    window.addEventListener('resize', () => { if (state.activeTab === 'overview') drawChart(); });
+    syncProfileInputs();
     switchTab(state.activeTab || 'overview');
+    evaluateGoals();
     render();
   </script>
 </body>
