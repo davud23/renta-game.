@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Рента и капитал — ежедневный симулятор</title>
+  <title>Рента и капитал — ежедневный симулятор (v19)</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -37,7 +37,7 @@
     .topbar-head h1 { font-size: 18px; line-height: 1.2; }
     .topbar-head p { font-size: 12px; color: var(--muted); }
     .time-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
-    .time-actions button { flex: 1 1 88px; }
+    .time-actions button { flex: 1 1 84px; }
     button, input, select, textarea { min-height: 42px; border-radius: 10px; font-size: 13.5px; font-family: inherit; }
     button {
       background: var(--card-2); color: var(--text); border: 1px solid var(--border);
@@ -53,6 +53,19 @@
     button.danger { background: #b91c1c; color: #fff; border: none; }
     input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 9px 11px; width: 100%; }
     textarea { min-height: 92px; resize: vertical; }
+    .calc-drawer {
+      background: var(--card); border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px; padding: 14px; display: none; flex-direction: column; gap: 12px;
+    }
+    .calc-drawer.open { display: flex; }
+    .calc-results { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 720px) { .calc-results { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .calc-box {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .calc-box span { font-size: 11.5px; color: var(--muted); }
+    .calc-box strong { font-size: 15px; }
     .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     @media (min-width: 780px) {
       .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -83,6 +96,7 @@
     @media (min-width: 640px) {
       .form-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .form-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .form-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
     .summary-strip {
@@ -92,6 +106,13 @@
     @media (min-width: 720px) { .summary-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .summary-strip div span { font-size: 11px; color: var(--muted); display: block; }
     .summary-strip div strong { font-size: 14px; }
+    .prop-metrics {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+      background: rgba(11, 16, 32, 0.65); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+    }
+    @media (min-width: 720px) { .prop-metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .prop-metrics div span { font-size: 10.5px; color: var(--muted); display: block; }
+    .prop-metrics div strong { font-size: 13px; }
     .card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
     .card-head { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: baseline; }
     .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
@@ -106,6 +127,12 @@
     .income-table { display: flex; flex-direction: column; gap: 6px; }
     .income-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.6); font-size: 13.5px; }
     .income-row.total { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); font-weight: 700; }
+    .leaderboard { display: flex; flex-direction: column; gap: 6px; }
+    .lb-row {
+      display: grid; grid-template-columns: 32px 1fr auto auto; gap: 8px; align-items: center;
+      padding: 9px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); font-size: 13px;
+    }
+    .lb-row.me { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); font-weight: 700; }
     .goals-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
     @media (min-width: 640px) { .goals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .goal-item { padding: 10px 12px; border-radius: 11px; background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 13px; }
@@ -137,6 +164,7 @@
         <p id="dateLabel">Год 1, Месяц 1, День 1 · Москва</p>
       </div>
       <div class="time-actions">
+        <button class="primary" id="toggleCalcBtn">Калькулятор</button>
         <button class="primary" id="nextDayBtn">+1 дн</button>
         <button id="nextMonthBtn">+30 дн</button>
         <button id="nextYearBtn">+1 год</button>
@@ -145,9 +173,35 @@
       </div>
     </header>
 
+    <section id="calcDrawer" class="calc-drawer" aria-label="Сквозной калькулятор сравнения">
+      <div class="section-title-row">
+        <h2>Калькулятор сравнения: ипотека vs вклад и посутка vs длительная</h2>
+        <button id="calcSyncBtn">Подставить из сделки</button>
+      </div>
+      <div class="form-grid cols-4">
+        <div class="field">
+          <label for="calcPrice">Цена объекта (₽)</label>
+          <input type="number" id="calcPrice" value="10000000" step="250000" min="500000" />
+        </div>
+        <div class="field">
+          <label for="calcDown">Первоначальный взнос (₽)</label>
+          <input type="number" id="calcDown" value="2000000" step="100000" min="0" />
+        </div>
+        <div class="field">
+          <label for="calcRate">Ставка ипотеки (% годовых)</label>
+          <input type="number" id="calcRate" value="18.2" step="0.2" min="0" max="40" />
+        </div>
+        <div class="field">
+          <label for="calcMonths">Срок сравнения (мес)</label>
+          <input type="number" id="calcMonths" value="60" step="12" min="12" max="360" />
+        </div>
+      </div>
+      <div class="calc-results" id="calcResults"></div>
+    </section>
+
     <section class="kpis">
       <div class="kpi"><span>Наличные</span><strong id="cashKpi">0 ₽</strong></div>
-      <div class="kpi"><span>Вклад (9%)</span><strong id="depositKpi">0 ₽</strong></div>
+      <div class="kpi"><span>Вклад (<span id="depRateLabel">13%</span>)</span><strong id="depositKpi">0 ₽</strong></div>
       <div class="kpi"><span>Чистый капитал</span><strong id="netWorthKpi">0 ₽</strong></div>
       <div class="kpi"><span>Поток / день</span><strong id="flowDayKpi">0 ₽</strong></div>
       <div class="kpi"><span>Игрок / Уровень</span><strong id="playerLevelKpi">Ур. 1</strong></div>
@@ -156,7 +210,99 @@
       <div class="kpi"><span>Вычеты (1 раз/игра)</span><strong id="taxRefundKpi" class="good-txt">Доступны</strong></div>
     </section>
 
-    <main id="tab-overview" class="tab-view active">
+    <main id="tab-profile" class="tab-view active">
+      <section class="panel">
+        <div class="section-title-row">
+          <h2>Анкета игрока — старт игры и комбинации</h2>
+          <span id="profileRankBadge" class="pill ok">Ур. 1 · Рейтинг 0</span>
+        </div>
+        <div class="form-grid cols-3">
+          <div class="field">
+            <label for="comboSelect">Комбинация старта (пресет)</label>
+            <select id="comboSelect">
+              <option value="custom">Своя анкета</option>
+              <option value="short_rent">Рантье-посуточник (Москва, высокий кэш)</option>
+              <option value="family_deposit">Семейная ипотека + вклад</option>
+              <option value="arctic_pro">Арктический рычаг (Мурманск, 2%)</option>
+              <option value="collateral_risk">Агрессивный залог (15.5%, риск)</option>
+            </select>
+          </div>
+          <div class="field"><label for="playerNameInput">Имя игрока</label><input type="text" id="playerNameInput" maxlength="32" value="Игрок" /></div>
+          <div class="field"><label for="ageInput">Возраст (лет)</label><input type="number" id="ageInput" min="18" max="75" value="31" /></div>
+          <div class="field">
+            <label for="citySelect">Город</label>
+            <select id="citySelect">
+              <option value="derbent">Дербент</option>
+              <option value="murmansk">Мурманск (Арктика)</option>
+              <option value="moscow" selected>Москва</option>
+              <option value="spb">Санкт-Петербург</option>
+              <option value="ekb">Екатеринбург</option>
+              <option value="kazan">Казань</option>
+              <option value="belgorod">Белгород (приграничье)</option>
+              <option value="krasnodar">Краснодар</option>
+              <option value="sochi">Сочи</option>
+              <option value="novorossiysk">Новороссийск</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="childrenSelect">Дети / семья</label>
+            <select id="childrenSelect">
+              <option value="none">Без детей</option>
+              <option value="child_under_6" selected>Ребёнок до 6 лет</option>
+              <option value="multi_child">Многодетная семья (3+ детей)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sectorSelect">Сфера занятости</label>
+            <select id="sectorSelect">
+              <option value="general">Офис / бизнес</option>
+              <option value="it">IT-компания (аккредитованная)</option>
+              <option value="social">Медицина / образование / культура</option>
+              <option value="opk">ОПК / госсектор</option>
+              <option value="border">Защита приграничья / СВО</option>
+            </select>
+          </div>
+          <div class="field"><label for="salaryInput">Зарплата gross в мес (₽)</label><input type="number" id="salaryInput" min="0" step="5000" value="185000" /></div>
+          <div class="field">
+            <label for="pitRateSelect">Ставка НДФЛ с зарплаты</label>
+            <select id="pitRateSelect">
+              <option value="0.13" selected>13% (базовая)</option>
+              <option value="0.15">15% (повышенная)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="indexFactorSelect">Индексация зарплаты (доля от инфляции)</label>
+            <select id="indexFactorSelect">
+              <option value="0.5">0.5x (отстаёт)</option>
+              <option value="0.75" selected>0.75x (реалистичная)</option>
+              <option value="1.0">1.0x (полная)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid cols-3">
+          <div class="field"><label for="fuelInput">Заправка (₽/мес)</label><input type="number" id="fuelInput" min="0" step="1000" value="16000" /></div>
+          <div class="field"><label for="carInput">Авто: ТО, мойка, ОСАГО (₽/мес)</label><input type="number" id="carInput" min="0" step="1000" value="15000" /></div>
+          <div class="field"><label for="foodInput">Продукты (₽/мес)</label><input type="number" id="foodInput" min="0" step="1000" value="42000" /></div>
+          <div class="field"><label for="internetInput">Интернет и связь (₽/мес)</label><input type="number" id="internetInput" min="0" step="200" value="1800" /></div>
+          <div class="field"><label for="leisureInput">Отдых и развлечения (₽/мес)</label><input type="number" id="leisureInput" min="0" step="1000" value="24000" /></div>
+        </div>
+
+        <div class="summary-strip">
+          <div><span>Быт всего</span><strong id="sumLiving">0 ₽</strong></div>
+          <div><span>Уровень</span><strong id="sumLevel">1</strong></div>
+          <div><span>Рейтинг</span><strong id="sumRating">0</strong></div>
+          <div><span>Статус льгот</span><strong id="sumEligibility">—</strong></div>
+        </div>
+
+        <div class="card-actions two">
+          <button class="primary" id="saveProfileBtn">Сохранить и перейти в обзор</button>
+          <button id="presetCityBtn">Подставить средние по городу</button>
+        </div>
+      </section>
+    </main>
+
+    <main id="tab-overview" class="tab-view">
       <div id="eventBanner" class="banner">Последнее событие: симулятор готов к работе.</div>
       <section class="panel">
         <div class="section-title-row">
@@ -169,6 +315,13 @@
           <span id="levelProgressText">Уровень 1 · Новичок</span>
           <span id="eligibleProgramsText">Льготы: —</span>
         </div>
+      </section>
+      <section class="panel">
+        <div class="section-title-row">
+          <h2>Рейтинг игроков</h2>
+          <span class="pill ok">По капиталу и рейтингу</span>
+        </div>
+        <div id="leaderboard" class="leaderboard"></div>
       </section>
       <section class="panel">
         <div class="section-title-row">
@@ -204,90 +357,7 @@
         </div>
         <div class="income-table" id="incomeTable"></div>
         <div class="meta">
-          <span id="incomeNote">Зарплата указана после НДФЛ; проценты по вкладу облагаются налогом раз в год сверх лимита.</span>
-        </div>
-      </section>
-    </main>
-
-    <main id="tab-profile" class="tab-view">
-      <section class="panel">
-        <div class="section-title-row">
-          <h2>Анкета игрока и рейтинг стратегии</h2>
-          <span id="profileRankBadge" class="pill ok">Ур. 1 · Рейтинг 0</span>
-        </div>
-        <div class="form-grid cols-3">
-          <div class="field">
-            <label for="playerNameInput">Имя игрока</label>
-            <input type="text" id="playerNameInput" maxlength="32" value="Игрок" placeholder="Введите имя" />
-          </div>
-          <div class="field">
-            <label for="ageInput">Возраст (лет)</label>
-            <input type="number" id="ageInput" min="18" max="75" value="31" />
-          </div>
-          <div class="field">
-            <label for="citySelect">Город</label>
-            <select id="citySelect">
-              <option value="derbent">Дербент</option>
-              <option value="murmansk">Мурманск (Арктика)</option>
-              <option value="moscow">Москва</option>
-              <option value="spb">Санкт-Петербург</option>
-              <option value="ekb">Екатеринбург</option>
-              <option value="kazan">Казань</option>
-              <option value="belgorod">Белгород (приграничье)</option>
-              <option value="krasnodar">Краснодар</option>
-              <option value="sochi">Сочи</option>
-              <option value="novorossiysk">Новороссийск</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="childrenSelect">Дети / семья</label>
-            <select id="childrenSelect">
-              <option value="none">Без детей</option>
-              <option value="child_under_6" selected>Ребёнок до 6 лет</option>
-              <option value="multi_child">Многодетная семья (3+ детей)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="sectorSelect">Сфера занятости</label>
-            <select id="sectorSelect">
-              <option value="general">Офис / бизнес</option>
-              <option value="it">IT-компания (аккредитованная)</option>
-              <option value="social">Медицина / образование / культура</option>
-              <option value="opk">ОПК / госсектор</option>
-              <option value="border">Защита приграничья / СВО</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="salaryInput">Зарплата gross в мес (₽)</label>
-            <input type="number" id="salaryInput" min="0" step="5000" value="185000" />
-          </div>
-          <div class="field">
-            <label for="pitRateSelect">Ставка НДФЛ с зарплаты</label>
-            <select id="pitRateSelect">
-              <option value="0.13" selected>13% (базовая)</option>
-              <option value="0.15">15% (повышенная)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-grid cols-3">
-          <div class="field"><label for="fuelInput">Заправка (₽/мес)</label><input type="number" id="fuelInput" min="0" step="1000" value="16000" /></div>
-          <div class="field"><label for="carInput">Авто: ТО, мойка, ОСАГО (₽/мес)</label><input type="number" id="carInput" min="0" step="1000" value="15000" /></div>
-          <div class="field"><label for="foodInput">Продукты (₽/мес)</label><input type="number" id="foodInput" min="0" step="1000" value="42000" /></div>
-          <div class="field"><label for="internetInput">Интернет и связь (₽/мес)</label><input type="number" id="internetInput" min="0" step="200" value="1800" /></div>
-          <div class="field"><label for="leisureInput">Отдых и развлечения (₽/мес)</label><input type="number" id="leisureInput" min="0" step="1000" value="24000" /></div>
-        </div>
-
-        <div class="summary-strip">
-          <div><span>Быт всего</span><strong id="sumLiving">0 ₽</strong></div>
-          <div><span>Уровень</span><strong id="sumLevel">1</strong></div>
-          <div><span>Рейтинг</span><strong id="sumRating">0</strong></div>
-          <div><span>Статус льгот</span><strong id="sumEligibility">—</strong></div>
-        </div>
-
-        <div class="card-actions two">
-          <button class="primary" id="saveProfileBtn">Сохранить анкету</button>
-          <button id="presetCityBtn">Подставить средние по городу</button>
+          <span id="incomeNote">Ставка вклада привязана к ключевой ставке (14% − 1 п.п.), налог на проценты сверх лимита удерживается раз в год.</span>
         </div>
       </section>
     </main>
@@ -295,13 +365,37 @@
     <main id="tab-catalog" class="tab-view">
       <section class="panel">
         <div class="section-title-row">
-          <h2>Недвижимость и ипотека</h2>
-          <div style="min-width:180px">
+          <h2>Конструктор реальной покупки</h2>
+          <span id="customDealSummary" class="pill ok">Платёж: —</span>
+        </div>
+        <div class="form-grid cols-4">
+          <div class="field"><label for="dealTitle">Название объекта</label><input type="text" id="dealTitle" value="Квартира по своим параметрам" /></div>
+          <div class="field"><label for="dealPrice">Стоимость жилья (₽)</label><input type="number" id="dealPrice" value="11000000" step="250000" min="500000" /></div>
+          <div class="field"><label for="dealDownPct">Первоначальный взнос (%)</label><input type="number" id="dealDownPct" value="20" step="1" min="0" max="95" /></div>
+          <div class="field"><label for="dealRatePct">Ставка ипотеки (% годовых)</label><input type="number" id="dealRatePct" value="17.8" step="0.2" min="0" max="40" /></div>
+          <div class="field"><label for="dealMonths">Срок ипотеки (мес)</label><input type="number" id="dealMonths" value="240" step="12" min="12" max="360" /></div>
+          <div class="field"><label for="dealRentLong">Длительная аренда (₽/мес)</label><input type="number" id="dealRentLong" value="75000" step="2000" min="0" /></div>
+          <div class="field"><label for="dealRentShort">Посуточная аренда (₽/мес)</label><input type="number" id="dealRentShort" value="125000" step="5000" min="0" /></div>
+          <div class="field"><label for="dealHoa">ЖКХ и взносы (₽/мес)</label><input type="number" id="dealHoa" value="9500" step="500" min="0" /></div>
+          <div class="field"><label for="dealCleanLong">Уборка длит. (₽/мес)</label><input type="number" id="dealCleanLong" value="2500" step="500" min="0" /></div>
+          <div class="field"><label for="dealCleanShort">Уборка посутки (₽/мес)</label><input type="number" id="dealCleanShort" value="22000" step="1000" min="0" /></div>
+        </div>
+        <div class="card-actions two">
+          <button class="primary" id="buyCustomDealBtn">Купить по своим параметрам</button>
+          <button id="syncDealToCalcBtn">Перенести в калькулятор сравнения</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title-row">
+          <h2>Недвижимость и выбор банка для ипотеки</h2>
+          <div style="min-width:220px">
             <select id="bankSelect">
-              <option value="sber">Сбербанк</option>
-              <option value="vtb">ВТБ</option>
-              <option value="psb">ПСБ</option>
-              <option value="alfa">Альфа-Банк</option>
+              <option value="sber">Сбербанк (ключ + 4.2%)</option>
+              <option value="vtb">ВТБ (ключ + 4.8%)</option>
+              <option value="psb">ПСБ (ключ + 4.5%)</option>
+              <option value="alfa">Альфа-Банк (ключ + 4.0%)</option>
+              <option value="tbank">Т-Банк (ключ + 3.8%)</option>
             </select>
           </div>
         </div>
@@ -345,6 +439,15 @@
           </div>
         </div>
       </section>
+
+      <section class="panel">
+        <div class="section-title-row">
+          <h2>Сводка по объектам: окупаемость и рентабельность</h2>
+          <span id="portfolioSummaryBadge" class="pill ok">0 объектов</span>
+        </div>
+        <div id="portfolioAnalytics" class="summary-strip"></div>
+      </section>
+
       <section class="panel">
         <h2>Мои объекты недвижимости</h2>
         <div id="portfolio" class="form-grid"></div>
@@ -422,9 +525,9 @@
   </div>
 
   <nav class="bottom-nav" aria-label="Навигация">
-    <button class="nav-btn active" data-tab="overview">Обзор</button>
+    <button class="nav-btn active" data-tab="profile">Анкета</button>
+    <button class="nav-btn" data-tab="overview">Обзор</button>
     <button class="nav-btn" data-tab="income">Доходы</button>
-    <button class="nav-btn" data-tab="profile">Анкета</button>
     <button class="nav-btn" data-tab="catalog">Ипотека</button>
     <button class="nav-btn" data-tab="auto">Авто</button>
     <button class="nav-btn" data-tab="portfolio">Портфель</button>
@@ -433,10 +536,11 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'rent_capital_sim_daily_v15';
+    const STORAGE_KEY = 'rent_capital_sim_daily_v19';
     const DAYS_PER_MONTH = 30;
     const DAYS_PER_YEAR = 360;
     const KEY_RATE = 0.14;
+    const DEPOSIT_RATE = Math.max(0.05, KEY_RATE - 0.01);
     const MIN_HOLD_DAYS = 60 * DAYS_PER_MONTH;
     const SALE_GAIN_TAX_RATE = 0.13;
     const PROPERTY_TAX_RATE = 0.005;
@@ -459,6 +563,13 @@
       { id: 'nw_10m', title: 'Капитал 10 млн ₽', bonus: 80, check: (s, nw) => nw >= 10000000 }
     ];
 
+    const BENCHMARK_PLAYERS = [
+      { name: 'Анна (Семейная + вклад)', rating: 245, netWorth: 7800000 },
+      { name: 'Дмитрий (Посуточник)', rating: 310, netWorth: 11400000 },
+      { name: 'Елена (Арктика 2%)', rating: 390, netWorth: 15200000 },
+      { name: 'Марк (Залоговый кэш)', rating: 135, netWorth: 5100000 }
+    ];
+
     const CITIES = {
       derbent: { label: 'Дербент', factor: 0.62, salary: 68000, fuel: 9000, car: 7000, food: 21000, internet: 1200, leisure: 7500, arctic: false, border: false },
       murmansk: { label: 'Мурманск', factor: 0.92, salary: 128000, fuel: 12000, car: 10500, food: 33000, internet: 1600, leisure: 12000, arctic: true, border: false },
@@ -476,7 +587,8 @@
       sber: { name: 'Сбербанк', marketSpread: 0.042, downMin: 0.20 },
       vtb: { name: 'ВТБ', marketSpread: 0.048, downMin: 0.201 },
       psb: { name: 'ПСБ', marketSpread: 0.045, downMin: 0.20 },
-      alfa: { name: 'Альфа-Банк', marketSpread: 0.040, downMin: 0.201 }
+      alfa: { name: 'Альфа-Банк', marketSpread: 0.040, downMin: 0.201 },
+      tbank: { name: 'Т-Банк', marketSpread: 0.038, downMin: 0.20 }
     };
 
     const REAL_ESTATE_TEMPLATES = [
@@ -496,6 +608,13 @@
 
     const fmt = (n) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)) + ' ₽';
     const num = (v, fallback = 0) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : fallback; };
+
+    function formatPayback(months) {
+      if (!Number.isFinite(months) || months <= 0) return '∞ (убыток)';
+      const yrs = months / 12;
+      if (yrs >= 1) return `${yrs.toFixed(1)} лет`;
+      return `${Math.round(months)} мес`;
+    }
 
     function annuityPayment(principal, annualRate, months) {
       if (principal <= 0 || months <= 0) return 0;
@@ -531,14 +650,16 @@
       const c = CITIES.moscow;
       const expenses = { fuel: c.fuel, car: c.car, food: c.food, internet: c.internet, leisure: c.leisure };
       return {
-        activeTab: 'overview',
+        activeTab: 'profile',
         incomeView: 'day',
+        calcOpen: false,
         day: 1,
         inflation: 0.07,
+        salaryIndexFactor: 0.75,
         pitRate: 0.13,
         rentTaxRate: 0.06,
         prepayMode: 'payment',
-        selectedBank: 'sber',
+        selectedBank: 'tbank',
         rating: 10,
         completedGoals: [],
         depositInterestYear: 0,
@@ -557,7 +678,7 @@
         properties: [],
         cars: [],
         history: [{ d: 1, net: 3200000, flow: 0 }],
-        logs: [{ t: 'good', text: 'Симулятор v15 готов: цели, рефинансирование, НДФЛ и налог на вклады.' }],
+        logs: [{ t: 'good', text: 'Симулятор v19: реальная окупаемость, рентабельность и поток по каждой квартире.' }],
         reachedBreakEven: false
       };
     }
@@ -580,7 +701,7 @@
     function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function addLog(text, t = 'info') { state.logs.unshift({ t, text: `Д${state.day}: ${text}` }); state.logs = state.logs.slice(0, 90); }
     function cityInfo() { return CITIES[state.profile?.city] || CITIES.moscow; }
-    function bankInfo() { return BANKS[state.selectedBank] || BANKS.sber; }
+    function bankInfo() { return BANKS[state.selectedBank] || BANKS.tbank; }
     function priceFactor() { return cityInfo().factor * Math.pow(1 + state.inflation / DAYS_PER_YEAR, state.day - 1); }
 
     function netWorthValue() {
@@ -626,7 +747,7 @@
       return { promoOk, promoRate: 0.099, marketRate: KEY_RATE + 0.065, down: promoOk ? 0.20 : 0.25, months: 60 };
     }
 
-    function computePropertyMonthEconomics(p, simulateVacancy = false) {
+    function computePropertyEconomics(p, simulateVacancy = false) {
       const isShort = p.rentalMode === 'short';
       const baseRate = isShort ? p.rentShort : p.rentLong;
       const seasonFactor = isShort ? (0.85 + 0.30 * Math.sin((state.day / DAYS_PER_YEAR) * Math.PI * 2)) : 1;
@@ -635,27 +756,135 @@
         vacancyRate = Math.max(0, Math.min(isShort ? 0.55 : 0.30, vacancyRate + (Math.random() - 0.5) * (isShort ? 0.14 : 0.06)));
       }
       const occupancy = 1 - vacancyRate;
-      const rentNet = baseRate * seasonFactor * occupancy * (1 - state.rentTaxRate);
+      const grossRent = baseRate * seasonFactor * occupancy;
+      const rentTax = grossRent * state.rentTaxRate;
+      const rentNet = grossRent - rentTax;
       const cleaning = isShort ? p.cleanShort * occupancy : p.cleanLong * (occupancy < 0.99 ? 1.5 : 0.5);
-      return { occupancy, rentNet, cleaning };
+      const propTaxMonth = (p.value * PROPERTY_TAX_RATE) / 12;
+      const mortgage = p.mortgagePrincipal > 0 ? p.mortgagePayment : 0;
+
+      const noiMonth = rentNet - p.hoa - cleaning - propTaxMonth;
+      const expenseTotalMonth = rentTax + p.hoa + cleaning + propTaxMonth + mortgage;
+      const cashflowMonth = rentNet - p.hoa - cleaning - propTaxMonth - mortgage;
+
+      const equityInvested = Math.max(1, (p.purchasePrice || p.value) - (p.mortgagePrincipal || 0));
+      const capRate = p.value > 0 ? ((noiMonth * 12) / p.value) * 100 : 0;
+      const roiEquity = ((cashflowMonth * 12) / equityInvested) * 100;
+
+      const paybackNoiMonths = noiMonth > 0 ? p.value / noiMonth : Infinity;
+      const paybackCashMonths = cashflowMonth > 0 ? equityInvested / cashflowMonth : Infinity;
+
+      return {
+        occupancy, grossRent, rentTax, rentNet, cleaning, propTaxMonth, mortgage,
+        noiMonth, expenseTotalMonth, cashflowMonth,
+        capRate, roiEquity, paybackNoiMonths, paybackCashMonths
+      };
     }
 
     function computeSnapshotMonthly() {
       let rentNet = 0, hoa = 0, clean = 0, mortgage = 0;
       for (const p of state.properties) {
-        const econ = computePropertyMonthEconomics(p, false);
-        rentNet += econ.rentNet; hoa += p.hoa; clean += econ.cleaning;
-        if (p.mortgagePrincipal > 0) mortgage += p.mortgagePayment;
+        const econ = computePropertyEconomics(p, false);
+        rentNet += econ.rentNet; hoa += p.hoa; clean += econ.cleaning; mortgage += econ.mortgage;
       }
       const carLoan = state.cars.reduce((s, c) => s + (c.loanPrincipal > 0 ? c.loanPayment : 0), 0);
       const carRun = state.cars.reduce((s, c) => s + c.fuelAdd + c.maintAdd, 0);
       const loanPay = state.loanPrincipal > 0 ? state.loanPayment : 0;
       const colPay = state.collateralPrincipal > 0 ? state.collateralPayment : 0;
-      const depositIncome = state.deposit * (0.09 / 12);
+      const depositIncome = state.deposit * (DEPOSIT_RATE / 12);
       const netSalary = state.salary * (1 - (state.pitRate || 0.13));
       const totalIncome = netSalary + rentNet + depositIncome;
       const totalExpense = state.livingCost + hoa + clean + mortgage + carLoan + carRun + loanPay + colPay;
       return { netSalary, rentNet, hoa, clean, mortgage, carLoan, carRun, loanPay, colPay, depositIncome, totalIncome, totalExpense, netFlow: totalIncome - totalExpense };
+    }
+
+    function getCustomDealValues() {
+      const price = Math.max(100000, num(document.getElementById('dealPrice').value, 11000000));
+      const downPct = Math.min(95, num(document.getElementById('dealDownPct').value, 20));
+      const rate = num(document.getElementById('dealRatePct').value, 17.8) / 100;
+      const months = Math.max(12, Math.min(360, num(document.getElementById('dealMonths').value, 240)));
+      const down = Math.round(price * (downPct / 100));
+      const principal = Math.max(0, price - down);
+      const payment = annuityPayment(principal, rate, months);
+      return {
+        title: (document.getElementById('dealTitle').value || 'Квартира по своим параметрам').trim(),
+        price, downPct, down, rate, months, principal, payment,
+        rentLong: num(document.getElementById('dealRentLong').value, 75000),
+        rentShort: num(document.getElementById('dealRentShort').value, 125000),
+        hoa: num(document.getElementById('dealHoa').value, 9500),
+        cleanLong: num(document.getElementById('dealCleanLong').value, 2500),
+        cleanShort: num(document.getElementById('dealCleanShort').value, 22000)
+      };
+    }
+
+    function updateDealSummary() {
+      const d = getCustomDealValues();
+      document.getElementById('customDealSummary').textContent = `Взнос ${fmt(d.down)} · Платёж ${fmt(d.payment)}/мес`;
+    }
+
+    function buyCustomDeal() {
+      const d = getCustomDealValues();
+      if (state.cash < d.down) { addLog(`Нужен взнос ${fmt(d.down)} для «${d.title}».`, 'bad'); render(); return; }
+      state.cash -= d.down;
+      state.properties.push({
+        uid: String(Date.now() + Math.random()),
+        name: d.title, kind: 'custom', bank: bankInfo().name, programName: `Своя ставка (${(d.rate * 100).toFixed(1)}%)`,
+        rentalMode: 'long', purchasePrice: d.price, value: d.price,
+        rentLong: d.rentLong, rentShort: d.rentShort,
+        hoa: d.hoa, cleanLong: d.cleanLong, cleanShort: d.cleanShort,
+        mortgagePrincipal: d.principal, mortgageRate: d.rate,
+        mortgagePayment: d.payment, mortgageMonthsLeft: d.months, daysOwned: 0,
+        repairCycleDays: 96 * 30, repairCost: Math.round(d.price * 0.06)
+      });
+      addRating(15, 'покупка по своим расчётам');
+      addLog(`Куплен «${d.title}» за ${fmt(d.price)} под ${(d.rate * 100).toFixed(1)}%.`, 'good');
+      evaluateGoals(); save(); render(); switchTab('portfolio');
+    }
+
+    function syncDealToCalculator() {
+      const d = getCustomDealValues();
+      document.getElementById('calcPrice').value = d.price;
+      document.getElementById('calcDown').value = d.down;
+      document.getElementById('calcRate').value = (d.rate * 100).toFixed(1);
+      document.getElementById('calcMonths').value = Math.min(360, Math.max(12, d.months));
+      state.calcOpen = true;
+      save(); render();
+    }
+
+    function renderCalculator() {
+      const price = Math.max(100000, num(document.getElementById('calcPrice').value, 10000000));
+      const down = Math.min(price, num(document.getElementById('calcDown').value, 2000000));
+      const rate = num(document.getElementById('calcRate').value, 18.2) / 100;
+      const months = Math.max(12, Math.min(360, num(document.getElementById('calcMonths').value, 60)));
+      const principal = Math.max(0, price - down);
+      const pay = annuityPayment(principal, rate, months);
+      const d = getCustomDealValues();
+      const rentLongNet = d.rentLong * 0.94 * (1 - state.rentTaxRate);
+      const rentShortNet = d.rentShort * 0.76 * (1 - state.rentTaxRate);
+      const hoa = d.hoa;
+      const mortValueEnd = price * Math.pow(1 + state.inflation / 12, months);
+      const mortNetFlow = (rentLongNet - hoa - pay) * months;
+      const mortTotal = mortValueEnd + mortNetFlow;
+      const depEnd = down * Math.pow(1 + DEPOSIT_RATE / 12, months);
+      const winner = mortTotal >= depEnd ? 'Ипотека + аренда' : 'Вклад';
+
+      document.getElementById('calcResults').innerHTML = `
+        <div class="calc-box">
+          <span>Ипотека + длит. аренда (${months} мес)</span>
+          <strong>${fmt(mortTotal)}</strong>
+          <span class="meta">Платёж ${fmt(pay)}/мес · Поток ${mortNetFlow >= 0 ? '+' : ''}${fmt(mortNetFlow)}</span>
+        </div>
+        <div class="calc-box">
+          <span>Вклад (${(DEPOSIT_RATE * 100).toFixed(0)}% годовых)</span>
+          <strong>${fmt(depEnd)}</strong>
+          <span class="meta">Победитель: <strong class="${winner.startsWith('Ипотека') ? 'good-txt' : 'warn-txt'}">${winner}</strong></span>
+        </div>
+        <div class="calc-box">
+          <span>Посутка vs длительная (мес)</span>
+          <strong>${fmt(rentShortNet)} / ${fmt(rentLongNet)}</strong>
+          <span class="meta">ЖКХ ${fmt(hoa)}/мес · Разница: ${rentShortNet >= rentLongNet ? '+' : ''}${fmt(rentShortNet - rentLongNet)}/мес</span>
+        </div>
+      `;
     }
 
     function applyCashOrDepositDebit(amount, reason, type = 'warn') {
@@ -725,6 +954,7 @@
       document.getElementById('sectorSelect').value = pr.sector;
       document.getElementById('salaryInput').value = Math.round(state.salary);
       document.getElementById('pitRateSelect').value = String(state.pitRate || 0.13);
+      document.getElementById('indexFactorSelect').value = String(state.salaryIndexFactor || 0.75);
       document.getElementById('fuelInput').value = Math.round(pr.expenses.fuel);
       document.getElementById('carInput').value = Math.round(pr.expenses.car);
       document.getElementById('foodInput').value = Math.round(pr.expenses.food);
@@ -778,9 +1008,10 @@
       };
       state.salary = num(document.getElementById('salaryInput').value);
       state.pitRate = Number(document.getElementById('pitRateSelect').value) || 0.13;
+      state.salaryIndexFactor = Number(document.getElementById('indexFactorSelect').value) || 0.75;
       state.livingCost = calcLivingFromExpenses(exp);
       addLog(`Анкета обновлена: ${state.profile.name}, ${state.profile.age} лет, ${cityInfo().label}.`, 'good');
-      save(); render(); switchTab('overview');
+      evaluateGoals(); save(); render(); switchTab('overview');
     }
 
     function buyProperty(tplId, usePromo) {
@@ -806,7 +1037,7 @@
       });
       if (usePromo && ev.eligible.length) addRating(25, 'выгодная льготная ипотека');
       else addRating(10, 'расширение портфеля');
-      addLog(`Куплен «${tpl.title}» (${prog.name} ${(prog.rate * 100).toFixed(1)}%).`, 'good');
+      addLog(`Куплен «${tpl.title}» (${bankInfo().name}, ${prog.name} ${(prog.rate * 100).toFixed(1)}%).`, 'good');
       evaluateGoals(); save(); render(); switchTab('portfolio');
     }
 
@@ -846,6 +1077,7 @@
       const p = state.properties.find(x => x.uid === uid);
       if (!p) return;
       p.rentalMode = mode === 'short' ? 'short' : 'long';
+      addLog(`«${p.name}»: выбран режим аренды «${p.rentalMode === 'short' ? 'посуточно' : 'длительно'}».`, 'info');
       save(); render();
     }
 
@@ -913,10 +1145,10 @@
         state.inflation = Math.max(0.04, Math.min(0.13, state.inflation + (Math.random() - 0.48) * 0.003));
         if (Math.random() < 0.25) triggerRandomEvent(false);
       }
-      const depInterest = state.deposit * (0.09 / DAYS_PER_YEAR);
+      const depInterest = state.deposit * (DEPOSIT_RATE / DAYS_PER_YEAR);
       state.deposit += depInterest;
       state.depositInterestYear = (state.depositInterestYear || 0) + depInterest;
-      state.salary *= (1 + infD * 0.7);
+      state.salary *= (1 + infD * (state.salaryIndexFactor || 0.75));
       state.livingCost *= (1 + infD);
 
       let dailyLoan = 0;
@@ -962,7 +1194,7 @@
         p.daysOwned += 1;
         p.value *= (1 + infD); p.rentLong *= (1 + infD); p.rentShort *= (1 + infD);
         p.hoa *= (1 + infD); p.cleanLong *= (1 + infD); p.cleanShort *= (1 + infD); p.repairCost *= (1 + infD);
-        const econ = computePropertyMonthEconomics(p, true);
+        const econ = computePropertyEconomics(p, true);
         dailyRent += econ.rentNet / DAYS_PER_MONTH;
         dailyHoa += p.hoa / DAYS_PER_MONTH;
         dailyClean += econ.cleaning / DAYS_PER_MONTH;
@@ -1033,12 +1265,17 @@
     }
 
     function render() {
+      document.getElementById('calcDrawer').classList.toggle('open', Boolean(state.calcOpen));
+      updateDealSummary();
+      renderCalculator();
+
       const year = Math.floor((state.day - 1) / DAYS_PER_YEAR) + 1;
       const month = Math.floor(((state.day - 1) % DAYS_PER_YEAR) / DAYS_PER_MONTH) + 1;
       const dayInMonth = ((state.day - 1) % DAYS_PER_MONTH) + 1;
       const city = cityInfo();
       const lvl = getLevelFromRating(state.rating || 0);
-      document.getElementById('dateLabel').textContent = `Год ${year}, Мес ${month}, День ${dayInMonth} · ${city.label} · ${state.profile.name}`;
+      document.getElementById('dateLabel').textContent = `Год ${year}, Мес ${month}, День ${dayInMonth} · ${city.label} · ${state.profile.name} · Инфляция ${(state.inflation * 100).toFixed(1)}%`;
+      document.getElementById('depRateLabel').textContent = `${(DEPOSIT_RATE * 100).toFixed(0)}%`;
 
       const lastLog = state.logs[0];
       const banner = document.getElementById('eventBanner');
@@ -1082,6 +1319,19 @@
       badge.textContent = ok ? 'Самоокупаемость' : 'В процессе';
       badge.className = ok ? 'good-txt' : 'warn-txt';
 
+      const lb = [
+        { name: `${state.profile.name} (вы)`, rating: Math.round(state.rating || 0), netWorth, isMe: true },
+        ...BENCHMARK_PLAYERS.map(b => ({ ...b, isMe: false }))
+      ].sort((a, b) => b.rating - a.rating || b.netWorth - a.netWorth);
+      document.getElementById('leaderboard').innerHTML = lb.map((row, idx) => `
+        <div class="lb-row ${row.isMe ? 'me' : ''}">
+          <span>#${idx + 1}</span>
+          <span>${row.name}</span>
+          <span class="good-txt">${row.rating} р.</span>
+          <span>${fmt(row.netWorth)}</span>
+        </div>
+      `).join('');
+
       const doneCount = GOALS.filter(g => state.completedGoals.includes(g.id)).length;
       document.getElementById('goalsCounter').textContent = `${doneCount} / ${GOALS.length}`;
       document.getElementById('goalsGrid').innerHTML = GOALS.map(g => {
@@ -1093,8 +1343,8 @@
       document.getElementById('modeMonthBtn').classList.toggle('active', state.incomeView === 'month');
       document.getElementById('incomeTable').innerHTML = `
         <div class="income-row"><span>Зарплата (после НДФЛ ${((state.pitRate || 0.13) * 100).toFixed(0)}%)</span><strong class="good-txt">+${fmt(snap.netSalary / div)}${suffix}</strong></div>
-        <div class="income-row"><span>Аренда чистыми</span><strong class="good-txt">+${fmt(snap.rentNet / div)}${suffix}</strong></div>
-        <div class="income-row"><span>Проценты по вкладу (9%)</span><strong class="good-txt">+${fmt(snap.depositIncome / div)}${suffix}</strong></div>
+        <div class="income-row"><span>Аренда чистыми (налог ${(state.rentTaxRate * 100).toFixed(0)}%)</span><strong class="good-txt">+${fmt(snap.rentNet / div)}${suffix}</strong></div>
+        <div class="income-row"><span>Проценты по вкладу (${(DEPOSIT_RATE * 100).toFixed(0)}%)</span><strong class="good-txt">+${fmt(snap.depositIncome / div)}${suffix}</strong></div>
         <div class="income-row"><span>Быт (еда, авто, интернет, отдых)</span><strong class="bad-txt">−${fmt(state.livingCost / div)}${suffix}</strong></div>
         <div class="income-row"><span>ЖКХ и клининг</span><strong class="bad-txt">−${fmt((snap.hoa + snap.clean) / div)}${suffix}</strong></div>
         <div class="income-row"><span>Ипотека</span><strong class="bad-txt">−${fmt(snap.mortgage / div)}${suffix}</strong></div>
@@ -1117,11 +1367,11 @@
         const hasPromo = ev.eligible.length > 0;
         return `
           <div class="card">
-            <div class="card-head"><strong>${tpl.title}</strong><span class="pill ${hasPromo ? 'ok' : 'no'}">${hasPromo ? `${best.name} ${(best.rate * 100).toFixed(1)}%` : 'Базовая'}</span></div>
-            <div class="meta"><span>Цена (${city.label}): <strong>${fmt(price)}</strong> · Взнос от ${fmt(down)}</span></div>
+            <div class="card-head"><strong>${tpl.title}</strong><span class="pill ${hasPromo ? 'ok' : 'no'}">${hasPromo ? `${best.name} ${(best.rate * 100).toFixed(1)}%` : `${bankInfo().name} ${(ev.market.rate * 100).toFixed(1)}%`}</span></div>
+            <div class="meta"><span>Цена (${city.label}): <strong>${fmt(price)}</strong> · Взнос от ${fmt(down)} · Аренда: длит. ${fmt(tpl.rentLong * pf)} / сут. ${fmt(tpl.rentShort * pf)}</span></div>
             <div class="card-actions two">
               <button class="primary" ${!hasPromo ? 'disabled' : ''} onclick="buyProperty('${tpl.id}', true)">${hasPromo ? `Льготная (${best.rate * 100}%)` : 'Недоступна'}</button>
-              <button onclick="buyProperty('${tpl.id}', false)">Базовая (${(ev.market.rate * 100).toFixed(1)}%)</button>
+              <button onclick="buyProperty('${tpl.id}', false)">${bankInfo().name} (${(ev.market.rate * 100).toFixed(1)}%)</button>
             </div>
           </div>
         `;
@@ -1151,8 +1401,22 @@
         </div>
       `).join('') : '<p class="meta">Автомобилей пока нет.</p>';
 
+      const totalVal = state.properties.reduce((s, p) => s + p.value, 0);
+      const totalNoiYear = state.properties.reduce((s, p) => s + computePropertyEconomics(p, false).noiMonth * 12, 0);
+      const totalFlowMonth = state.properties.reduce((s, p) => s + computePropertyEconomics(p, false).cashflowMonth, 0);
+      const avgCapRate = totalVal > 0 ? (totalNoiYear / totalVal) * 100 : 0;
+      const avgPayback = totalNoiYear > 0 ? totalVal / (totalNoiYear / 12) : Infinity;
+
+      document.getElementById('portfolioSummaryBadge').textContent = `${state.properties.length} объектов`;
+      document.getElementById('portfolioAnalytics').innerHTML = `
+        <div><span>Доход (NOI / год)</span><strong class="good-txt">${fmt(totalNoiYear)}</strong></div>
+        <div><span>Выгода / мес</span><strong class="${totalFlowMonth >= 0 ? 'good-txt' : 'bad-txt'}">${totalFlowMonth >= 0 ? '+' : ''}${fmt(totalFlowMonth)}</strong></div>
+        <div><span>Средний Cap Rate</span><strong>${avgCapRate.toFixed(1)}%</strong></div>
+        <div><span>Окупаемость (NOI)</span><strong>${formatPayback(avgPayback)}</strong></div>
+      `;
+
       document.getElementById('portfolio').innerHTML = state.properties.length ? state.properties.map(p => {
-        const econ = computePropertyMonthEconomics(p, false);
+        const econ = computePropertyEconomics(p, false);
         const isCollateral = state.collateralPropertyUid === p.uid && state.collateralPrincipal > 0;
         const netSale = p.value * 0.95 - (p.daysOwned >= MIN_HOLD_DAYS ? 0 : Math.max(0, p.value * 0.95 - p.purchasePrice) * SALE_GAIN_TAX_RATE) - p.mortgagePrincipal;
         const refiBlock = p.mortgagePrincipal > 0 ? `
@@ -1167,10 +1431,17 @@
         return `
           <div class="card">
             <div class="card-head"><strong>${p.name} · ${p.bank}</strong>${isCollateral ? '<span class="pill bad">В залоге</span>' : `<strong>${fmt(p.value)}</strong>`}</div>
-            <div class="meta"><span>${p.programName} (${(p.mortgageRate * 100).toFixed(1)}%) · Остаток долга: ${fmt(p.mortgagePrincipal)} · Аренда: +${fmt(econ.rentNet / DAYS_PER_MONTH)}/сут</span></div>
+            <div class="prop-metrics">
+              <div><span>Доход (чист.)</span><strong class="good-txt">+${fmt(econ.rentNet)}/мес</strong></div>
+              <div><span>Расход всего</span><strong class="bad-txt">−${fmt(econ.expenseTotalMonth)}/мес</strong></div>
+              <div><span>Выгода</span><strong class="${econ.cashflowMonth >= 0 ? 'good-txt' : 'bad-txt'}">${econ.cashflowMonth >= 0 ? '+' : ''}${fmt(econ.cashflowMonth)}/мес</strong></div>
+              <div><span>Рентабельность</span><strong>Cap ${econ.capRate.toFixed(1)}% · ROI ${econ.roiEquity.toFixed(1)}%</strong></div>
+              <div><span>Окупаемость</span><strong>${formatPayback(econ.paybackNoiMonths)}</strong></div>
+            </div>
+            <div class="meta"><span>${p.programName} (${(p.mortgageRate * 100).toFixed(1)}%) · Остаток долга: ${fmt(p.mortgagePrincipal)} · Ипотека ${fmt(econ.mortgage)}/мес · ЖКХ ${fmt(p.hoa)}/мес · Окупаемость кэша: ${formatPayback(econ.paybackCashMonths)}</span></div>
             <select onchange="setRentalMode('${p.uid}', this.value)">
-              <option value="long" ${p.rentalMode === 'long' ? 'selected' : ''}>Режим: длительный срок</option>
-              <option value="short" ${p.rentalMode === 'short' ? 'selected' : ''}>Режим: посуточно</option>
+              <option value="long" ${p.rentalMode === 'long' ? 'selected' : ''}>Аренда: длительная (стабильно, ниже уборка)</option>
+              <option value="short" ${p.rentalMode === 'short' ? 'selected' : ''}>Аренда: посуточная (сезон, выше выручка)</option>
             </select>
             ${refiBlock}
             <div class="card-actions two">
@@ -1244,13 +1515,24 @@
       ctx.stroke();
     }
 
+    document.getElementById('toggleCalcBtn').onclick = () => { state.calcOpen = !state.calcOpen; save(); render(); };
+    document.getElementById('calcSyncBtn').onclick = syncDealToCalculator;
+    ['calcPrice', 'calcDown', 'calcRate', 'calcMonths'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderCalculator);
+    });
+    ['dealTitle', 'dealPrice', 'dealDownPct', 'dealRatePct', 'dealMonths', 'dealRentLong', 'dealRentShort', 'dealHoa', 'dealCleanLong', 'dealCleanShort'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => { updateDealSummary(); renderCalculator(); });
+    });
+    document.getElementById('buyCustomDealBtn').onclick = buyCustomDeal;
+    document.getElementById('syncDealToCalcBtn').onclick = syncDealToCalculator;
+
     document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
       if (btn.dataset.tab === 'profile') syncProfileInputs();
       switchTab(btn.dataset.tab);
     }));
     document.getElementById('modeDayBtn').onclick = () => { state.incomeView = 'day'; save(); render(); };
     document.getElementById('modeMonthBtn').onclick = () => { state.incomeView = 'month'; save(); render(); };
-    ['playerNameInput', 'ageInput', 'citySelect', 'childrenSelect', 'sectorSelect', 'salaryInput', 'pitRateSelect', 'fuelInput', 'carInput', 'foodInput', 'internetInput', 'leisureInput'].forEach(id => {
+    ['playerNameInput', 'ageInput', 'citySelect', 'childrenSelect', 'sectorSelect', 'salaryInput', 'pitRateSelect', 'indexFactorSelect', 'fuelInput', 'carInput', 'foodInput', 'internetInput', 'leisureInput'].forEach(id => {
       document.getElementById(id).addEventListener('input', updateProfileSummary);
       document.getElementById(id).addEventListener('change', updateProfileSummary);
     });
@@ -1367,7 +1649,7 @@
 
     window.addEventListener('resize', () => { if (state.activeTab === 'overview') drawChart(); });
     syncProfileInputs();
-    switchTab(state.activeTab || 'overview');
+    switchTab(state.activeTab || 'profile');
     evaluateGoals();
     render();
   </script>
