@@ -118,7 +118,7 @@
     .log div.good { border-left-color: var(--good); }
     .log div.warn { border-left-color: var(--warn); }
 
-    canvas { width: 100%; height: 190px; background: rgba(15, 23, 42, 0.7); border-radius: 12px; display: block; }
+    canvas { width: 100%; height: 200px; background: rgba(15, 23, 42, 0.7); border-radius: 12px; display: block; }
 
     .tab-view { display: none; flex-direction: column; gap: 12px; }
     .tab-view.active { display: flex; }
@@ -185,7 +185,7 @@
 
       <section class="panel">
         <h2>Динамика капитала</h2>
-        <canvas id="chart" width="800" height="220"></canvas>
+        <canvas id="chart"></canvas>
       </section>
 
       <section class="panel">
@@ -267,7 +267,7 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'rent_capital_sim_v8';
+    const STORAGE_KEY = 'rent_capital_sim_v9';
     const MIN_HOLD_MONTHS = 60;
     const SALE_GAIN_TAX_RATE = 0.13;
     const PROPERTY_TAX_RATE = 0.005;
@@ -280,7 +280,12 @@
       { id: 'town', name: 'Таунхаус с участком', price: 14500000, rentLong: 112000, rentShort: 175000, hoa: 15000, cleanLong: 4000, cleanShort: 34000, repairCycle: 120, repairCost: 1250000 }
     ];
 
-    const fmt = (n) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' ₽';
+    const fmt = (n) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)) + ' ₽';
+
+    function readPositiveNumber(id) {
+      const v = Number(document.getElementById(id)?.value);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    }
 
     function annuityPayment(principal, annualRate, months) {
       if (principal <= 0 || months <= 0) return 0;
@@ -342,7 +347,9 @@
       } catch { return freshState(); }
     })();
 
-    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
     function addLog(text, t = 'info') {
       state.logs.unshift({ t, text: `М${state.month}: ${text}` });
       state.logs = state.logs.slice(0, 60);
@@ -393,6 +400,7 @@
 
     function buyProperty(tplId, useMortgage) {
       const tpl = TEMPLATES.find(x => x.id === tplId);
+      if (!tpl) return;
       const pf = priceFactor();
       const price = Math.round(tpl.price * pf);
       const obj = {
@@ -406,12 +414,18 @@
       };
 
       if (!useMortgage) {
-        if (state.cash < price) return addLog(`Не хватает наличных для «${tpl.name}».`, 'bad');
+        if (state.cash < price) {
+          addLog(`Не хватает наличных для «${tpl.name}».`, 'bad');
+          save(); render(); return;
+        }
         state.cash -= price; state.properties.push(obj);
         addLog(`Куплен за наличные: ${tpl.name} за ${fmt(price)}.`, 'good');
       } else {
         const down = Math.round(price * 0.25);
-        if (state.cash < down) return addLog(`Нужен взнос 25% (${fmt(down)}) для ипотеки.`, 'bad');
+        if (state.cash < down) {
+          addLog(`Нужен взнос 25% (${fmt(down)}) для ипотеки.`, 'bad');
+          save(); render(); return;
+        }
         const principal = price - down, rate = 0.135, months = 240;
         state.cash -= down;
         obj.mortgagePrincipal = principal; obj.mortgageRate = rate;
@@ -433,9 +447,12 @@
     function prepayMortgage(uid) {
       const p = state.properties.find(x => x.uid === uid);
       if (!p || p.mortgagePrincipal <= 0) return;
-      const requested = Number(document.getElementById('prepayAmount').value) || 0;
+      const requested = readPositiveNumber('prepayAmount');
       const pay = Math.min(state.cash, p.mortgagePrincipal, requested);
-      if (pay <= 0) return addLog('Недостаточно наличных для досрочки.', 'bad');
+      if (pay <= 0) {
+        addLog('Недостаточно наличных для досрочки.', 'bad');
+        save(); render(); return;
+      }
 
       const interestBefore = simulateRemainingInterest(p.mortgagePrincipal, p.mortgageRate, p.mortgagePayment, p.mortgageMonthsLeft);
       const oldMonths = p.mortgageMonthsLeft;
@@ -472,9 +489,15 @@
       const p = state.properties.find(x => x.uid === uid);
       if (!p || p.mortgagePrincipal <= 0) return;
       const newRate = Number(document.getElementById(`refi-${uid}`)?.value || 0.105);
-      if (newRate >= p.mortgageRate) return addLog('Ставка рефинансирования должна быть ниже текущей.', 'warn');
+      if (newRate >= p.mortgageRate) {
+        addLog('Ставка рефинансирования должна быть ниже текущей.', 'warn');
+        save(); render(); return;
+      }
       const fee = p.mortgagePrincipal * 0.01;
-      if (state.cash < fee) return addLog(`Нужно ${fmt(fee)} на комиссию 1%.`, 'bad');
+      if (state.cash < fee) {
+        addLog(`Нужно ${fmt(fee)} на комиссию 1%.`, 'bad');
+        save(); render(); return;
+      }
 
       const interestBefore = simulateRemainingInterest(p.mortgagePrincipal, p.mortgageRate, p.mortgagePayment, p.mortgageMonthsLeft);
       state.cash -= fee; p.mortgageRate = newRate;
@@ -695,19 +718,41 @@
 
     function drawChart() {
       const c = document.getElementById('chart');
+      if (!c) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = c.getBoundingClientRect();
+      const w = Math.max(300, Math.round(rect.width || 800));
+      const h = 200;
+      if (c.width !== w * dpr || c.height !== h * dpr) {
+        c.width = w * dpr;
+        c.height = h * dpr;
+      }
       const ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
       const pts = state.history;
       if (pts.length < 2) return;
       const maxNet = Math.max(...pts.map(p => p.net), 1);
       const minNet = Math.min(...pts.map(p => p.net), 0);
       const span = Math.max(1, maxNet - minNet);
+
+      if (minNet < 0 && maxNet > 0) {
+        const zeroY = h - 20 - ((0 - minNet) / span) * (h - 40);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(16, zeroY);
+        ctx.lineTo(w - 16, zeroY);
+        ctx.stroke();
+      }
+
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 3;
       ctx.beginPath();
       pts.forEach((p, i) => {
-        const x = (i / (pts.length - 1)) * (c.width - 32) + 16;
-        const y = c.height - 20 - ((p.net - minNet) / span) * (c.height - 40);
+        const x = (i / (pts.length - 1)) * (w - 32) + 16;
+        const y = h - 20 - ((p.net - minNet) / span) * (h - 40);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
@@ -721,17 +766,17 @@
     document.getElementById('resetBtn').onclick = () => { state = freshState(); save(); render(); switchTab('overview'); };
 
     document.getElementById('toDepositBtn').onclick = () => {
-      const amt = Number(document.getElementById('txAmount').value) || 0;
-      if (amt <= 0 || state.cash < amt) return addLog('Недостаточно наличных.', 'bad');
+      const amt = readPositiveNumber('txAmount');
+      if (amt <= 0 || state.cash < amt) { addLog('Недостаточно наличных.', 'bad'); save(); render(); return; }
       state.cash -= amt; state.deposit += amt; addLog(`На вклад: ${fmt(amt)}.`, 'good'); save(); render();
     };
     document.getElementById('fromDepositBtn').onclick = () => {
-      const amt = Number(document.getElementById('txAmount').value) || 0;
-      if (amt <= 0 || state.deposit < amt) return addLog('Недостаточно средств на вкладе.', 'bad');
+      const amt = readPositiveNumber('txAmount');
+      if (amt <= 0 || state.deposit < amt) { addLog('Недостаточно средств на вкладе.', 'bad'); save(); render(); return; }
       state.deposit -= amt; state.cash += amt; addLog(`Со вклада: ${fmt(amt)}.`, 'info'); save(); render();
     };
     document.getElementById('takeLoanBtn').onclick = () => {
-      const amt = Number(document.getElementById('txAmount').value) || 0;
+      const amt = readPositiveNumber('txAmount');
       if (amt <= 0) return;
       state.loanPrincipal += amt; state.loanMonthsLeft = Math.max(state.loanMonthsLeft, 36);
       state.loanPayment = annuityPayment(state.loanPrincipal, 0.18, state.loanMonthsLeft);
@@ -739,13 +784,14 @@
     };
     document.getElementById('payLoanBtn').onclick = () => {
       if (state.loanPrincipal <= 0) return;
-      const amt = Math.min(state.cash, state.loanPrincipal, Number(document.getElementById('txAmount').value) || state.loanPrincipal);
-      if (amt <= 0) return addLog('Нет наличных для гашения кредита.', 'bad');
+      const amt = Math.min(state.cash, state.loanPrincipal, readPositiveNumber('txAmount') || state.loanPrincipal);
+      if (amt <= 0) { addLog('Нет наличных для гашения кредита.', 'bad'); save(); render(); return; }
       state.cash -= amt; state.loanPrincipal -= amt;
       state.loanPayment = state.loanPrincipal > 0 ? annuityPayment(state.loanPrincipal, 0.18, Math.max(1, state.loanMonthsLeft)) : 0;
       addLog(`Погашено кредита: ${fmt(amt)}.`, 'good'); save(); render();
     };
 
+    window.addEventListener('resize', drawChart);
     switchTab(state.activeTab || 'overview');
     render();
   </script>
